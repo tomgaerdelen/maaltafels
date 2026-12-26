@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="nl-BE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17506b"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icoon.svg" type="image/svg+xml"><title>Schaakreis</title>
+<style>
+:root{--zee:#17506b;--zee2:#1b5975;--diep:#0f3b51;--licht:#f3f0cf;--groen:#6fae7c;--geel:#ffc938;--rood:#d63d2e;--inkt:#12303f;--grijs:#57707c;--wit:#fff;--lijn:#cfdde2;
+ --kop:"Roboto Condensed","sans-serif-condensed","Bahnschrift","Arial Narrow",sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--zee);color:var(--inkt);font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--kop);font-weight:700;line-height:1.1;text-wrap:balance}
+h1{font-size:34px}h2{font-size:27px}h3{font-size:21px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:4px solid var(--geel);outline-offset:3px}
+.knop{background:var(--geel);font-family:var(--kop);font-weight:700;font-size:21px;line-height:1.15;padding:13px 22px;border-radius:8px;min-height:52px;box-shadow:0 4px 0 #c99410;transition:transform .08s,box-shadow .08s}
+.knop:active{transform:translateY(4px);box-shadow:none}
+.knop.stil{background:#e4edf0;box-shadow:0 4px 0 #b9cad1}
+.knop.groen{background:#7cc78c;box-shadow:0 4px 0 #4f9560}
+.knop:disabled{opacity:.45;cursor:default}
+.rij{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.stil-tekst{color:var(--grijs);font-size:16px}
+.icoon{width:1em;height:1em;fill:currentColor;display:block}
+.stuk{display:block;width:100%;height:100%;overflow:visible;stroke-width:1.700;stroke-linejoin:round;stroke-linecap:round}
+.stuk.wit{fill:#fffdf4;stroke:#1b2f3b}.stuk.zwart{fill:#24394a;stroke:#0c1a24}
+.stuk .lijn{fill:none}.stuk.zwart .lijn{stroke:#a9c0cd}.stuk.wit .punt{fill:#1b2f3b;stroke:none}.stuk.zwart .punt{fill:#f3f0cf;stroke:none}
+
+/* bovenbalk */
+.balk{display:flex;align-items:center;gap:12px;color:#fff;height:64px;padding:0 16px}
+.balk h1{font-size:26px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.balk .rond{width:48px;height:48px;border-radius:50%;background:var(--diep);display:grid;place-items:center;flex:none}
+.balk .rond svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.400;stroke-linecap:round;stroke-linejoin:round}
+.balk .rond[aria-pressed=false]{opacity:.55}
+.speler{display:flex;align-items:center;gap:8px;background:var(--diep);border-radius:24px;padding:5px 16px 5px 6px;min-height:48px;font-weight:600;color:#fff}
+.pion{width:38px;height:38px;border-radius:50%;padding:5px;flex:none;display:block}
+
+/* start */
+.start{min-height:100dvh;display:grid;place-content:center;gap:26px;padding:24px;color:#fff;justify-items:center;text-align:center}
+.start h1{font-size:clamp(54px,11vw,92px);letter-spacing:-.01em}
+.start p{font-size:20px;max-width:30em}
+.kiezers{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
+.kiezer{background:#fff;color:var(--inkt);border-radius:14px;padding:22px 26px;width:230px;font-family:var(--kop);font-size:28px;font-weight:700}
+.kiezer .pion{width:110px;height:110px;margin:0 auto 12px;padding:14px}
+.nieuw{background:#fff;color:var(--inkt);border-radius:14px;padding:24px;display:grid;gap:14px;width:min(340px,90vw);text-align:left}
+.nieuw input{font:inherit;font-size:21px;padding:11px 13px;border:2px solid var(--lijn);border-radius:8px;width:100%}
+.keuzes{display:flex;gap:8px;flex-wrap:wrap}
+.keuzes button{width:52px;height:52px;border-radius:50%;padding:8px;border:4px solid transparent;background-clip:padding-box}
+.keuzes button[aria-pressed=true]{border-color:var(--inkt)}
+
+/* kaartscherm */
+.thuis{min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) 350px;grid-template-rows:64px minmax(0,1fr)}
+.thuis .balk{grid-column:1/-1}
+.kaartvak{display:grid;place-items:center;padding:0 0 10px;min-height:0}
+.kaart{position:relative;width:min(100%,calc((100dvh - 76px)*.96));aspect-ratio:24/25}
+.kaart>svg{position:absolute;inset:0;width:100%;height:100%}
+.zee{fill:var(--zee2)}.land1{fill:var(--licht)}.land2{fill:var(--groen)}
+.speld{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;padding:0;z-index:2}
+.speld .schijf{width:clamp(46px,7.600cqw,60px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(27px,4.500cqw,36px);background:#fff;border:3px solid var(--inkt);box-shadow:0 3px 0 rgba(12,38,52,.55)}
+.speld.z .schijf{background:var(--inkt);color:#fff;border-color:#fff}
+.speld.z .gat,.stempel.z .gat{fill:var(--inkt)}.gat{fill:#fff}
+.speld b{font-family:var(--kop);font-size:16px;line-height:1.1;background:var(--inkt);color:#fff;border-radius:4px;padding:3px 7px;margin-top:3px;white-space:nowrap}
+.speld .stip3{display:flex;gap:3px;margin-top:3px}
+.stip3 i{width:11px;height:11px;border-radius:50%;background:#fff;border:2px solid var(--inkt)}
+.stip3 i.half{background:linear-gradient(90deg,var(--geel) 50%,#fff 50%)}.stip3 i.vol{background:var(--geel)}
+.speld.klaar .schijf{border-color:var(--geel);box-shadow:0 0 0 3px var(--geel),0 6px 0 rgba(12,38,52,.55)}
+.reiziger{position:absolute;width:44px;height:44px;transform:translate(-118%,-88%);transition:left .9s ease-in-out,top .9s ease-in-out;z-index:3;pointer-events:none}
+.reiziger .pion{width:44px;height:44px;border:3px solid #fff;box-shadow:0 3px 6px rgba(0,0,0,.4)}
+.kaart{container-type:inline-size}
+.zij{padding:0 16px 14px 0;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.ticket{background:var(--geel);border-radius:12px;padding:18px 18px 16px;position:relative;text-align:left}
+.ticket::before,.ticket::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:var(--zee);bottom:75px}
+.ticket::before{left:-11px}.ticket::after{right:-11px}
+.ticket p{margin:5px 0 0;min-height:2.900em}
+.ticket .scheur{border-top:3px dotted var(--inkt);opacity:.45;margin:13px 8px 14px}
+.ticket .knop{background:var(--inkt);color:#fff;box-shadow:0 4px 0 #06161f;width:100%}
+.menu{display:grid;gap:9px}
+.menu button{background:#fff;border-radius:10px;padding:10px 14px;display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;text-align:left;min-height:68px;line-height:1.25}
+.menu button:active{background:#e4edf0}
+.menu b{font-family:var(--kop);font-size:20px;display:block}
+.menu .plaatje{width:44px;height:44px;font-size:40px}
+.legende{color:#cfe3ec;font-size:15px;display:flex;gap:16px;flex-wrap:wrap}
+.legende span{display:flex;gap:6px;align-items:center}
+.legende i{width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--inkt)}.legende i.z{background:var(--inkt);border-color:#fff}
+.maker{color:#8fb3c3;font-size:12px;text-align:right;margin-top:auto}
+
+/* landpagina en andere pagina's */
+.pagina{min-height:100dvh}
+.blad{background:#fff;border-radius:16px;margin:0 auto 20px;width:min(1040px,calc(100% - 28px));padding:26px}
+.land{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.150fr);gap:30px}
+.landkop{display:flex;gap:18px;align-items:center;margin-bottom:14px}
+.stempel{width:104px;height:104px;flex:none;border-radius:50%;border:4px solid currentColor;outline:2px solid currentColor;outline-offset:-10px;display:grid;place-items:center;color:var(--zee);font-size:50px;transform:rotate(-7deg);background:#fff}
+.stempel.leeg{color:#b8c9d0;border-style:dashed;outline:0}
+.stempel.vers{animation:stempel .45s cubic-bezier(.2,1.500,.5,1) both}
+@keyframes stempel{from{transform:scale(2.400) rotate(14deg);opacity:0}}
+.plan{list-style:none;padding:0;display:grid;gap:10px;margin:10px 0 18px}
+.plan li{display:grid;grid-template-columns:28px 1fr;gap:10px}
+.plan .stuk{width:26px;height:28px}
+.weetje{border-left:5px solid var(--geel);padding:2px 0 2px 14px;margin:0}
+.lijn-kaart{border:2px solid var(--lijn);border-radius:12px;padding:14px 16px;margin-top:12px}
+.lijn-kaart h3{margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.lijn-kaart .knop{font-size:19px;padding:10px 18px;min-height:48px}
+.staat{font:600 15px system-ui,sans-serif;color:var(--grijs);white-space:nowrap}.staat.ok{color:#2c7a42}.staat.op{color:#b4460f}
+
+/* bordscherm */
+.spel{height:100dvh;display:grid;grid-template-rows:64px minmax(0,1fr);overflow:hidden}
+.tafel{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;padding:0 18px 16px;min-height:0;justify-content:center}
+.bord{--maat:min(calc(100dvh - 82px),60vw);width:var(--maat);height:var(--maat);position:relative;border-radius:6px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 0 0 6px var(--diep)}
+.bord .v{position:absolute;width:12.500%;height:12.500%;background:var(--licht)}
+.bord .v.d{background:var(--groen)}
+.bord .v small{position:absolute;font:600 clamp(9px,calc(var(--maat)*.022),15px)/1 system-ui;color:var(--inkt);opacity:.75}
+.bord .v .r{left:4%;top:4%}.bord .v .l{right:5%;bottom:4%}
+.bord .v.laatst::after,.bord .v.kies::after,.bord .v.mat::after{content:"";position:absolute;inset:0;background:rgba(255,201,56,.5)}
+.bord .v.kies::after{background:rgba(255,201,56,.85)}.bord .v.mat::after{background:rgba(214,61,46,.6)}
+.bord .v.kan::before{content:"";position:absolute;inset:36%;border-radius:50%;background:rgba(18,48,63,.38);z-index:1}
+.bord .v.kan.vol::before{inset:5%;background:none;border:calc(var(--maat)*.009) solid rgba(18,48,63,.45)}
+.bord .p{position:absolute;left:0;top:0;width:12.500%;height:12.500%;padding:.9%;transition:transform .24s ease;pointer-events:none;z-index:2}
+.bord .p.sleep{transition:none;z-index:5;filter:drop-shadow(0 6px 5px rgba(0,0,0,.4))}
+.bord .p.vlug{transition:none}
+.bord .pijlen{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.bord .promo{position:absolute;inset:0;background:rgba(15,59,81,.72);z-index:6;display:grid;place-content:center;grid-auto-flow:column;gap:10px}
+.bord .promo button{width:calc(var(--maat)*.17);height:calc(var(--maat)*.17);background:#fff;border-radius:10px;padding:10px}
+.coach{background:#fff;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px;min-height:0;overflow:auto;max-width:560px}
+.coach .duw{margin-top:auto}
+.stappen{display:flex;gap:4px}.stappen i{height:8px;flex:1;border-radius:4px;background:#dbe6ea}.stappen i.af{background:var(--groen)}.stappen i.mis{background:#e89b4a}.stappen i.nu{background:var(--geel)}
+.zeg{font-size:20px;min-height:6em}
+.zeg .zet{font-family:var(--kop);font-weight:700;font-size:27px;line-height:1.150;display:block;margin-bottom:6px}
+.vorige{color:var(--grijs);font-size:17px;border-bottom:2px solid var(--lijn);padding-bottom:12px;min-height:3.800em}
+.let{background:#fdeae7;border-left:5px solid var(--rood);padding:9px 13px;border-radius:0 8px 8px 0}
+.let.zacht{background:#fff5d6;border-color:var(--geel)}
+.goed{background:#e6f4e9;border-left:5px solid #4f9560;padding:9px 13px;border-radius:0 8px 8px 0}
+.zetten{font-size:17px;line-height:1.700;color:var(--grijs);overflow:auto;max-height:8.500em}
+.zetten span{white-space:nowrap;margin-right:12px}.zetten b{color:var(--inkt)}
+
+.opties{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(185px,1fr))}
+.optie{border:3px solid var(--lijn);border-radius:10px;padding:11px 12px;text-align:left;font-weight:600;display:flex;gap:10px;align-items:center;min-height:56px;line-height:1.200;background:#fff}
+.optie .icoon{font-size:30px;flex:none}
+.optie[aria-pressed=true]{border-color:var(--inkt);background:#fff5d6}
+.optie.ja{border-color:#4f9560;background:#e6f4e9}.optie.nee{border-color:var(--rood);background:#fdeae7}
+.blok{margin-top:24px}.blok h2{margin-bottom:12px;font-size:23px}
+.punten{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.punten div{background:#eef4f6;border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.punten div.nu{background:var(--geel)}.punten div.nu .stil-tekst{color:var(--inkt)}
+.punten b{font:700 30px/1 var(--kop);margin-left:auto}
+.opdracht{background:var(--inkt);color:#fff;border-radius:12px;padding:18px;min-height:150px;display:grid;place-content:center;text-align:center;width:100%;font-size:19px;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none}
+.opdracht.open{background:var(--geel);color:var(--inkt);font-weight:600}
+.pas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 14px;justify-items:center;text-align:center}
+.pas figure{display:grid;justify-items:center;gap:9px}
+.pas .stempel:nth-child(odd){transform:rotate(-7deg)}
+.pas figure:nth-child(even) .stempel{transform:rotate(6deg)}
+.logboek{width:100%;border-collapse:collapse;font-size:17px}.logboek td{padding:9px 8px;border-top:2px solid var(--lijn)}
+@media (orientation:portrait){
+ .thuis{grid-template-columns:1fr;grid-template-rows:64px auto auto}
+ .kaart{width:min(100%,calc(100dvh - 622px));min-width:min(100%,560px)}
+ .zij{padding:0 16px 16px}.menu{grid-template-columns:1fr 1fr}
+ .tafel{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);justify-items:center;gap:16px}
+ .bord{--maat:min(calc(100vw - 36px),60dvh)}
+ .coach{width:100%;max-width:none}.zeg{min-height:0}.vorige{min-height:0}
+ .land{grid-template-columns:1fr;gap:10px}
+}
+@media (max-width:560px){.menu{grid-template-columns:1fr}.balk h1{font-size:21px}.speld b{font-size:12px;padding:2px 5px}.speld .schijf{width:36px;font-size:21px}.stip3 i{width:8px;height:8px}.kaart{min-width:100%}.blad{padding:18px}.speler span:last-child{display:none}.speler{padding:5px}.coach{padding:14px}.zeg{font-size:18px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+</style></head><body><div id="app"></div><script>
+/* Schaakmotor: regels, notatie en computertegenstander. Eigen code, geen bibliotheken.
+   Bord = 0x88 (veld = rij*16 + lijn, a1 = 0). Wit positief, zwart negatief. */
+const Schaak = (() => {
+  const P = 1, N = 2, B = 3, R = 4, Q = 5, K = 6;
+  const LET = ' PNBRQK', NLLET = ['', '', 'P', 'L', 'T', 'D', 'K'];
+  const NLWOORD = ['', 'pion', 'paard', 'loper', 'toren', 'dame', 'koning'];
+  const SPR = [33, 31, 18, 14, -33, -31, -18, -14], DIA = [17, 15, -17, -15], RECHT = [16, 1, -16, -1], ALLE = [...DIA, ...RECHT];
+  const WAARDE = [0, 100, 320, 330, 500, 900, 0];
+  const naam = s => 'abcdefgh'[s & 7] + ((s >> 4) + 1);
+  const veld = n => 'abcdefgh'.indexOf(n[0]) + (n[1] - 1) * 16;
+
+  class Stand {
+    constructor(fen) { this.laad(fen || 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'); }
+    laad(fen) {
+      const [v, z, r, e, h, f] = fen.split(' ');
+      this.b = new Int8Array(128); this.k = [0, 0];
+      v.split('/').forEach((rij, i) => { let l = 0; for (const c of rij) { if (c >= '1' && c <= '8') { l += +c; continue; }
+        const t = LET.indexOf(c.toUpperCase()), s = (7 - i) * 16 + l++; this.b[s] = c === c.toUpperCase() ? t : -t; if (t === K) this.k[this.b[s] > 0 ? 0 : 1] = s; } });
+      this.z = z === 'b' ? -1 : 1;
+      this.r = (r.includes('K') ? 1 : 0) | (r.includes('Q') ? 2 : 0) | (r.includes('k') ? 4 : 0) | (r.includes('q') ? 8 : 0);
+      this.ep = e && e !== '-' ? veld(e) : -1; this.h = +(h || 0); this.n = +(f || 1);
+      this.stapel = []; this.sleutels = [this.sleutel()];
+    }
+    sleutel() { return this.fen().split(' ').slice(0, 4).join(' '); }
+    fen() {
+      const rijen = [];
+      for (let r = 7; r >= 0; r--) { let s = '', leeg = 0;
+        for (let l = 0; l < 8; l++) { const p = this.b[r * 16 + l]; if (!p) { leeg++; continue; } if (leeg) { s += leeg; leeg = 0; } const c = LET[Math.abs(p)]; s += p > 0 ? c : c.toLowerCase(); }
+        rijen.push(s + (leeg || '')); }
+      const rk = ((this.r & 1 ? 'K' : '') + (this.r & 2 ? 'Q' : '') + (this.r & 4 ? 'k' : '') + (this.r & 8 ? 'q' : '')) || '-';
+      return `${rijen.join('/')} ${this.z > 0 ? 'w' : 'b'} ${rk} ${this.ep < 0 ? '-' : naam(this.ep)} ${this.h} ${this.n}`;
+    }
+    kopie() { const s = new Stand(this.fen()); s.sleutels = this.sleutels.slice(); return s; }
+    aangevallen(s, door) {
+      const b = this.b;
+      for (const d of door > 0 ? [-17, -15] : [17, 15]) { const t = s + d; if (!(t & 136) && b[t] === door * P) return true; }
+      for (const d of SPR) { const t = s + d; if (!(t & 136) && b[t] === door * N) return true; }
+      for (let i = 0; i < 8; i++) { const d = ALLE[i]; let t = s + d, een = true;
+        while (!(t & 136)) { const p = b[t]; if (p) { const a = p * door; if (a > 0 && (a === Q || a === (i < 4 ? B : R) || (een && a === K))) return true; break; } t += d; een = false; } }
+      return false;
+    }
+    schaak(z = this.z) { return this.aangevallen(this.k[z > 0 ? 0 : 1], -z); }
+    /* zet = {v: van, n: naar, p: stuk, s: geslagen, pr: promotie, f: 1 ep, 2 rokade} */
+    ruw(slag) {
+      const b = this.b, z = this.z, uit = [];
+      const zet = (v, n, p, s, pr = 0, f = 0) => uit.push({ v, n, p, s, pr, f });
+      for (let v = 0; v < 120; v++) {
+        if (v & 136) { v += 7; continue; }
+        const p = b[v] * z; if (p <= 0) continue;
+        if (p === P) {
+          const op = 16 * z, laatste = z > 0 ? 6 : 1, eerste = z > 0 ? 1 : 6, rij = v >> 4;
+          const doe = (n, s, f) => { if (rij === laatste) for (const q of [Q, N, R, B]) zet(v, n, P, s, q); else zet(v, n, P, s, 0, f); };
+          for (const d of [op - 1, op + 1]) { const n = v + d; if (n & 136) continue; if (b[n] * z < 0) doe(n, Math.abs(b[n]), 0); else if (n === this.ep) doe(n, P, 1); }
+          if (!b[v + op]) { if (!slag || rij === laatste) doe(v + op, 0, 0); if (!slag && rij === eerste && !b[v + 2 * op]) doe(v + 2 * op, 0, 0); }
+          continue;
+        }
+        const ri = p === N ? SPR : p === B ? DIA : p === R ? RECHT : ALLE;
+        for (const d of ri) { let n = v + d;
+          while (!(n & 136)) { const q = b[n] * z; if (q > 0) break; if (q < 0) { zet(v, n, p, -q); break; } if (!slag) zet(v, n, p, 0); if (p === N || p === K) break; n += d; } }
+        if (p === K && !slag) { const o = z > 0 ? 0 : 112;
+          if (v === o + 4 && !this.aangevallen(v, -z)) {
+            if (this.r & (z > 0 ? 1 : 4) && !b[o + 5] && !b[o + 6] && !this.aangevallen(o + 5, -z)) zet(v, o + 6, K, 0, 0, 2);
+            if (this.r & (z > 0 ? 2 : 8) && !b[o + 3] && !b[o + 2] && !b[o + 1] && !this.aangevallen(o + 3, -z)) zet(v, o + 2, K, 0, 0, 2); } }
+      }
+      return uit;
+    }
+    doe(m) {
+      const b = this.b, z = this.z;
+      this.stapel.push([m, this.r, this.ep, this.h]);
+      b[m.v] = 0; if (m.f === 1) b[m.n - 16 * z] = 0;
+      b[m.n] = z * (m.pr || m.p);
+      if (m.p === K) { this.k[z > 0 ? 0 : 1] = m.n; if (m.f === 2) { const o = m.n & 112; if ((m.n & 7) === 6) { b[o + 5] = b[o + 7]; b[o + 7] = 0; } else { b[o + 3] = b[o]; b[o] = 0; } } }
+      for (const s of [m.v, m.n]) { if (s === 4) this.r &= ~3; else if (s === 116) this.r &= ~12; else if (s === 0) this.r &= ~2; else if (s === 7) this.r &= ~1; else if (s === 112) this.r &= ~8; else if (s === 119) this.r &= ~4; }
+      this.ep = -1;
+      if (m.p === P && Math.abs(m.n - m.v) === 32) { for (const d of [-1, 1]) { const t = m.n + d; if (!(t & 136) && b[t] === -z * P) this.ep = (m.v + m.n) >> 1; } }
+      this.h = m.p === P || m.s ? 0 : this.h + 1; if (z < 0) this.n++;
+      this.z = -z;
+    }
+    terug() {
+      const [m, r, ep, h] = this.stapel.pop(), b = this.b; this.z = -this.z; const z = this.z;
+      this.r = r; this.ep = ep; this.h = h; if (z < 0) this.n--;
+      b[m.v] = z * m.p; b[m.n] = 0;
+      if (m.f === 1) b[m.n - 16 * z] = -z * P; else if (m.s) b[m.n] = -z * m.s;
+      if (m.p === K) { this.k[z > 0 ? 0 : 1] = m.v; if (m.f === 2) { const o = m.n & 112; if ((m.n & 7) === 6) { b[o + 7] = b[o + 5]; b[o + 5] = 0; } else { b[o] = b[o + 3]; b[o + 3] = 0; } } }
+    }
+    zetten() { const z = this.z; return this.ruw(false).filter(m => { this.doe(m); const ok = !this.schaak(z); this.terug(); return ok; }); }
+    speel(m) { this.doe(m); this.sleutels.push(this.sleutel()); }
+    neemTerug() { this.terug(); this.sleutels.pop(); }
+    zoek(v, n, pr) { return this.zetten().find(m => m.v === v && m.n === n && (!m.pr || m.pr === (pr || Q))); }
+    san(m, nl) {
+      const L = nl ? NLLET : LET.split(''); let s;
+      if (m.f === 2) s = (m.n & 7) === 6 ? 'O-O' : 'O-O-O';
+      else if (m.p === P) s = (m.s ? naam(m.v)[0] + 'x' : '') + naam(m.n) + (m.pr ? '=' + L[m.pr] : '');
+      else { let u = ''; const an = this.zetten().filter(o => o.p === m.p && o.n === m.n && o.v !== m.v);
+        if (an.length) u = an.every(o => (o.v & 7) !== (m.v & 7)) ? naam(m.v)[0] : an.every(o => o.v >> 4 !== m.v >> 4) ? naam(m.v)[1] : naam(m.v);
+        s = L[m.p] + u + (m.s ? 'x' : '') + naam(m.n); }
+      this.doe(m); if (this.schaak()) s += this.zetten().length ? '+' : '#'; this.terug();
+      return s;
+    }
+    vanSan(t) { const schoon = x => x.replace(/[+#!?]/g, ''); return this.zetten().find(m => schoon(this.san(m)) === schoon(t)); }
+    spreek(m) {
+      const v = naam(m.n).split('').join(' ');
+      let s = m.f === 2 ? ((m.n & 7) === 6 ? 'korte rokade' : 'lange rokade') : NLWOORD[m.p] + (m.s ? ' slaat op ' : ' naar ') + v;
+      if (m.pr) s += ', en wordt een ' + NLWOORD[m.pr];
+      this.doe(m); if (this.schaak()) s += this.zetten().length ? ', schaak' : ', schaakmat'; this.terug();
+      return s;
+    }
+    einde() {
+      if (!this.zetten().length) return this.schaak() ? 'mat' : 'pat';
+      if (this.h >= 100) return 'vijftig';
+      const nu = this.sleutels[this.sleutels.length - 1]; if (this.sleutels.filter(s => s === nu).length >= 3) return 'herhaling';
+      let licht = 0; for (let s = 0; s < 120; s++) { if (s & 136) continue; const a = Math.abs(this.b[s]); if (a === P || a >= R && a < K) return null; if (a === N || a === B) licht++; }
+      return licht < 2 ? 'materiaal' : null;
+    }
+  }
+
+  /* waardering: materiaal + goede velden + veilige koning */
+  const T = {
+    [P]: [0,0,0,0,0,0,0,0, 5,10,10,-22,-22,10,10,5, 5,-3,-8,2,2,-8,-3,5, 0,0,4,24,24,0,0,0, 5,5,10,27,27,10,5,5, 12,12,20,32,32,20,12,12, 55,55,55,55,55,55,55,55, 0,0,0,0,0,0,0,0],
+    [N]: [-50,-38,-30,-30,-30,-30,-38,-50, -40,-20,0,4,4,0,-20,-40, -30,5,12,14,14,12,5,-30, -30,2,15,20,20,15,2,-30, -30,5,16,22,22,16,5,-30, -30,2,12,16,16,12,2,-30, -40,-20,0,2,2,0,-20,-40, -50,-40,-30,-30,-30,-30,-40,-50],
+    [B]: [-20,-10,-14,-10,-10,-14,-10,-20, -10,8,2,4,4,2,8,-10, -10,10,10,8,8,10,10,-10, -10,2,13,10,10,13,2,-10, -10,6,6,10,10,6,6,-10, -10,0,5,10,10,5,0,-10, -10,0,0,0,0,0,0,-10, -20,-10,-10,-10,-10,-10,-10,-20],
+    [R]: [0,0,3,7,7,3,0,0, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, 8,12,12,12,12,12,12,8, 2,2,2,4,4,2,2,2],
+    [Q]: [-20,-10,-10,0,0,-10,-10,-20, -10,0,4,3,3,2,0,-10, -10,3,4,4,4,4,0,-10, -2,0,4,5,5,4,0,-4, -5,0,4,5,5,4,0,-5, -10,0,4,4,4,4,0,-10, -10,0,0,0,0,0,0,-10, -20,-10,-10,-5,-5,-10,-10,-20] };
+  const KM = [22,34,12,-6,0,10,36,22, 14,12,-6,-18,-18,-6,12,14, -12,-20,-24,-30,-30,-24,-20,-12, -25,-35,-40,-50,-50,-40,-35,-25, -40,-50,-50,-60,-60,-50,-50,-40, -40,-50,-50,-60,-60,-50,-50,-40, -40,-50,-50,-60,-60,-50,-50,-40, -40,-50,-50,-60,-60,-50,-50,-40];
+  function waarde(st) {
+    const b = st.b; let w = 0, zwaar = 0; const kon = [0, 0], lop = [0, 0], pl = [new Uint8Array(8), new Uint8Array(8)];
+    for (let s = 0; s < 120; s++) { if (s & 136) { s += 7; continue; } const p = b[s]; if (!p) continue;
+      const a = Math.abs(p), i = p > 0 ? 0 : 1, x = (i ? 7 - (s >> 4) : s >> 4) * 8 + (s & 7);
+      if (a === K) { kon[i] = x; continue; }
+      if (a > P) zwaar += WAARDE[a]; if (a === B) lop[i]++; if (a === P) pl[i][s & 7]++;
+      const v = WAARDE[a] + T[a][x]; w += i ? -v : v; }
+    const eind = Math.max(0, Math.min(1, (3400 - zwaar) / 2400));
+    for (const i of [0, 1]) { const x = kon[i], l = x & 7, r = x >> 3, mid = 14 - 7 * (Math.abs(l - 3.5) + Math.abs(r - 3.5)) / 2;
+      let v = KM[x] * (1 - eind) + mid * eind + (lop[i] > 1 ? 30 : 0);
+      for (let j = 0; j < 8; j++) { if (pl[i][j] > 1) v -= 14 * (pl[i][j] - 1); if (pl[i][j] && !pl[i][j - 1] && !pl[i][j + 1]) v -= 10; }
+      w += i ? -v : v; }
+    return Math.round(w * st.z) + 8;
+  }
+  let stop = 0, knopen = 0, killers = [], hist = new Int32Array(128 * 128);
+  const orde = (m, eerst, d) => eerst && m.v === eerst.v && m.n === eerst.n && m.pr === eerst.pr ? 1e9 : m.s ? 1e7 + WAARDE[m.s] * 10 - WAARDE[m.p] : m.pr ? 9e6 : killers[d] && killers[d].v === m.v && killers[d].n === m.n ? 8e6 : hist[m.v * 128 + m.n];
+  const sorteer = (l, e, d) => { for (const m of l) m.o = orde(m, e, d); return l.sort((a, b) => b.o - a.o); };
+  const klok = () => { if ((++knopen & 511) === 0 && performance.now() > stop) throw 'tijd'; };
+  function rust(st, a, b, d) {
+    klok(); const w = waarde(st); if (w >= b) return w; if (w > a) a = w; if (d > 8) return a;
+    const z = st.z;
+    for (const m of sorteer(st.ruw(true), null, 99)) { if (w + WAARDE[m.s] + 200 < a && !m.pr) continue;
+      st.doe(m); if (st.schaak(z)) { st.terug(); continue; } let v; try { v = -rust(st, -b, -a, d + 1); } finally { st.terug(); } if (v >= b) return v; if (v > a) a = v; }
+    return a;
+  }
+  function ab(st, d, a, b, ply) {
+    klok(); const z = st.z, sch = st.schaak(); if (sch && ply < 12) d++; if (d <= 0) return rust(st, a, b, 0); if (st.h >= 100) return 0;
+    let zet = 0;
+    for (const m of sorteer(st.ruw(false), null, ply)) {
+      st.doe(m); if (st.schaak(z)) { st.terug(); continue; } zet++; let v;
+      try { v = zet > 1 ? -ab(st, d - 1, -a - 1, -a, ply + 1) : a; if (zet === 1 || v > a && v < b) v = -ab(st, d - 1, -b, -a, ply + 1); } finally { st.terug(); }
+      if (v >= b) { if (!m.s) { killers[ply] = m; hist[m.v * 128 + m.n] += d * d; } return v; } if (v > a) a = v; }
+    return zet ? a : sch ? -30000 + ply : 0;
+  }
+  /* alle zetten met score voor wie aan zet is, beste eerst */
+  function denk(stand, { diepte = 3, ms = 800, breed = 0 } = {}) {
+    const st = stand.kopie(); stop = performance.now() + ms; knopen = 0; killers = []; hist.fill(0);
+    let lijst = sorteer(st.zetten(), null, 0).map(m => ({ m, w: 0 })), klaar = lijst.slice(), gehaald = 0;
+    for (let d = 1; d <= diepte; d++) {
+      const nieuw = []; let a = -31000;
+      try { for (const x of lijst) { st.doe(x.m); let w; try { w = -ab(st, d - 1, -31000, breed ? 31000 : -(a - 1), 1);
+            if (st.sleutels.filter(s => s === st.sleutel()).length > 1) w = Math.min(w, 0); } finally { st.terug(); } nieuw.push({ m: x.m, w }); if (w > a) a = w; } }
+      catch (e) { if (e !== 'tijd') throw e; if (nieuw.length && d > 1 && !breed) { nieuw.sort((p, q) => q.w - p.w); klaar = [nieuw[0], ...klaar.filter(x => x.m !== nieuw[0].m)]; } break; }
+      nieuw.sort((p, q) => q.w - p.w); lijst = nieuw; klaar = nieuw.slice(); gehaald = d; if (Math.abs(a) > 29000) break;
+    }
+    klaar.diepte = gehaald; return klaar;
+  }
+  /* niveaus: 0 pup ... 3 sterk. Lagere niveaus kiezen soms bewust een mindere zet. */
+  const NIVEAU = [ { diepte: 1, ms: 200, ruis: 170, blunder: .3 }, { diepte: 2, ms: 400, ruis: 75, blunder: .1 }, { diepte: 3, ms: 900, ruis: 28, blunder: 0 }, { diepte: 8, ms: 1600, ruis: 0, blunder: 0 } ];
+  function kies(st, niveau) {
+    const n = NIVEAU[niveau]; if (niveau === 3) return denk(st, n)[0].m;
+    const l = denk(st, { diepte: n.diepte, ms: n.ms, breed: 1 });
+    if (l[0].w > 29000 && (niveau > 0 || Math.random() < .5)) return l[0].m;
+    if (Math.random() < n.blunder) return l[Math.floor(Math.random() * Math.min(l.length, 12))].m;
+    let best = l[0], bw = -1e9; for (const x of l) { const w = x.w + Math.random() * n.ruis; if (w > bw) { bw = w; best = x; } } return best.m;
+  }
+  function perft(st, d) { if (!d) return 1; let n = 0; for (const m of st.zetten()) { if (d === 1) { n++; continue; } st.doe(m); n += perft(st, d - 1); st.terug(); } return n; }
+  return { Stand, naam, veld, denk, kies, perft, NLWOORD, WAARDE };
+})();
+
+/* Alle openingen. Elke regel: zet in Engelse notatie | uitleg.
+   Een ! na de zet = een kans die je moet grijpen (komt ook in het spel "Grijp je kans").
+   kant: w = jij speelt wit, z = jij speelt zwart. */
+const OPENINGEN = [
+{ id: 'belgie', naam: 'Herdersmat', land: 'België', kant: 'z', wat: 'Leer de bekendste valstrik kennen, en hoe je hem stopt.',
+  plan: ['Kijk altijd naar f7: dat veld wordt alleen door je koning beschermd.', 'Stop eerst de dreiging, ontwikkel dan je stukken.', 'Jaag de dame weg terwijl je zelf stukken uitspeelt.'],
+  weetje: 'In het Frans heet deze mat "coup du berger": de zet van de herder.',
+  lijnen: [
+  { naam: 'Zo werkt de valstrik', kant: 'w', slot: 'Mat in vier zetten! Maar pas op: wie de valstrik kent, trapt er niet in. Daarom leer je hierna hoe je hem stopt.', z: `
+e4|Een pion in het midden. Je loper en je dame krijgen meteen een open weg.
+e5|Zwart doet hetzelfde.
+Qh5|De dame valt pion e5 aan en kijkt ook al stiekem naar f7.
+Nc6|Zwart beschermt e5.
+Bc4|Nu kijken er twee stukken naar f7: je loper en je dame.
+Nf6|Zwart valt je dame aan, maar vergeet f7!
+Qxf7#!|De dame slaat op f7. De koning kan haar niet slaan, want je loper beschermt haar.` },
+  { naam: 'Stop de dame op h5', kant: 'z', slot: 'De aanval is voorbij. Jij hebt al vier stukken in het spel en de witte dame moest steeds weglopen.', z: `
+e4|Wit begint met een pion in het midden.
+e5|Neem zelf ook een plek in het midden.
+Qh5|Oei, de dame komt al vroeg. Ze valt e5 aan.
+Nc6|Bescherm eerst je pion op e5, met een stuk dat je toch wilt uitspelen.
+Bc4|Nu dreigt mat op f7!
+g6|Zet de weg van de dame dicht en val haar meteen aan.
+Qf3|De dame loopt weg, maar ze dreigt opnieuw mat op f7.
+Nf6|Zet een paard tussen de dame en f7. Zo ontwikkel je en verdedig je tegelijk.
+Ne2|Wit speelt een paard uit.
+Bg7|Je loper vindt een mooi plekje op de lange schuine lijn.
+d3|Wit maakt plaats voor de andere loper.
+d6|Bescherm e5 nog eens en open de weg voor je witte loper.
+O-O|Wit brengt de koning in veiligheid.
+Bg4|Val de dame aan! Ze moet alweer weglopen.` },
+  { naam: 'Eerst de loper, dan de dame', kant: 'z', slot: 'De dame en het paard op e2 staan op één lijn. Loopt de dame weg, dan pak je het paard. Zo straf je een dame die te vroeg komt!', z: `
+e4|Wit begint in het midden.
+e5|Jij ook.
+Bc4|Deze keer komt eerst de loper. Hij kijkt al naar f7.
+Nc6|Speel een paard uit naar het midden.
+Qf3|Daar is de dame. Er dreigt mat op f7!
+Nf6|Je paard gaat in de weg staan. Weg dreiging.
+Ne2|Wit speelt een paard uit.
+Bc5|Speel je loper uit. Nu kan je bijna rokeren.
+d3|Wit opent een weg voor de loper.
+d6|Bescherm e5 en maak plaats voor je andere loper.
+O-O|Wit rokeert.
+Bg4!|Val de dame aan. Achter haar staat ook nog een paard!` } ] },
+
+{ id: 'italie', naam: 'Italiaanse opening', land: 'Italië', kant: 'w', wat: 'Speel snel je stukken uit en mik op f7.',
+  plan: ['Pion naar het midden, dan paard f3 en loper c4.', 'Rokeer snel.', 'Bouw met c3 en d3 een stevig midden.'],
+  weetje: 'De Italiaan Greco schreef deze opening 400 jaar geleden al op.',
+  lijnen: [
+  { naam: 'Het rustige spel', slot: 'Alles staat klaar: koning veilig, stukken in het spel. Straks kan je d4 spelen.', z: `
+e4|Neem plaats in het midden en open de weg voor je loper.
+e5|Zwart doet hetzelfde.
+Nf3|Speel een paard uit en val meteen pion e5 aan.
+Nc6|Zwart beschermt e5.
+Bc4|De Italiaanse loper! Hij kijkt recht naar het zwakke veld f7.
+Bc5|Zwart doet je na.
+c3|Bereid d4 voor. Met deze pion kan je straks een sterk midden bouwen.
+Nf6|Zwart valt e4 aan.
+d3|Bescherm e4 en open de weg voor je andere loper.
+d6|Zwart beschermt e5.
+O-O|Breng je koning in veiligheid.
+O-O|Zwart rokeert ook.
+Re1|Zet je toren achter je e-pion. Daar heeft hij straks werk.` },
+  { naam: 'De gebraden lever', slot: 'Je gaf een paard, maar de zwarte koning staat midden op het bord en kan nergens schuilen. Aanvallen maar!', z: `
+e4|Neem plaats in het midden.
+e5|Zwart doet hetzelfde.
+Nf3|Val e5 aan met je paard.
+Nc6|Zwart beschermt.
+Bc4|Je loper mikt op f7.
+Nf6|Zwart valt e4 aan, maar let niet op f7.
+Ng5|Val f7 aan met een tweede stuk!
+d5|Zwart sluit de weg van je loper af.
+exd5|Sla de pion.
+Nxd5|Zwart slaat terug. Dat lijkt logisch, maar het is gevaarlijk!
+Nxf7!|Offer je paard op f7! Het valt de dame en de toren aan, dus de koning moet het slaan.
+Kxf7|De koning wordt naar buiten gelokt.
+Qf3+|Geef schaak en val ook het paard op d5 aan. Twee vliegen in één klap.
+Ke6|De koning moet zijn paard beschermen. Wat staat hij daar raar!
+Nc3|Val het paard op d5 nog een keer aan. Dat paard kan niet weg, want het staat gepend.` },
+  { naam: 'Zwart let niet op', slot: 'Een vork: één paard valt twee stukken aan. Zwart redde de dame, jij pakte de toren.', z: `
+e4|Neem plaats in het midden.
+e5|Zwart doet hetzelfde.
+Nf3|Val e5 aan.
+Nc6|Zwart beschermt.
+Bc4|Je loper kijkt naar f7.
+Nf6|Zwart valt e4 aan.
+Ng5|Val f7 nog een keer aan.
+h6|Zwart wil je paard wegjagen, maar beschermt f7 niet!
+Nxf7!|Een vork! Je paard valt de dame en de toren tegelijk aan. Je loper beschermt het.
+Qe7|De dame loopt weg.
+Nxh8!|Pak de toren.` } ] },
+
+{ id: 'schotland', naam: 'Schotse opening', land: 'Schotland', kant: 'w', wat: 'Open meteen het midden en geef je stukken ruimte.',
+  plan: ['Speel al op zet 3 je d-pion naar d4.', 'Zet je paard in het midden.', 'Rokeer kort en gebruik de open lijnen.'],
+  weetje: 'Schakers uit Edinburgh speelden deze opening in 1824 tegen Londen. Ze stuurden hun zetten met de post!',
+  lijnen: [
+  { naam: 'De open weg', slot: 'Je stukken staan vrij en je koning is veilig. Volgende idee: loper naar g5.', z: `
+e4|Neem plaats in het midden.
+e5|Zwart ook.
+Nf3|Val e5 aan.
+Nc6|Zwart beschermt.
+d4|Breek het midden open! Dat is de Schotse zet.
+exd4|Zwart slaat.
+Nxd4|Sla terug. Je paard staat nu prachtig in het midden.
+Nf6|Zwart valt e4 aan.
+Nc3|Bescherm e4 en speel nog een paard uit.
+Bb4|Zwart pent je paard: het mag niet weg, want erachter staat je koning.
+Nxc6|Ruil eerst de paarden. Zo krijg je tijd om e4 te beschermen.
+bxc6|Zwart slaat terug.
+Bd3|Je loper beschermt e4, en je kan bijna rokeren.
+d5|Zwart valt het midden aan.
+exd5|Sla de pion, dan opent het midden.
+cxd5|Zwart slaat terug.
+O-O|Breng je koning in veiligheid.` },
+  { naam: 'Loper tegen loper', slot: 'Je paard op d4 staat stevig, met drie helpers eromheen.', z: `
+e4|Neem plaats in het midden.
+e5|Zwart ook.
+Nf3|Val e5 aan.
+Nc6|Zwart beschermt.
+d4|Open het midden.
+exd4|Zwart slaat.
+Nxd4|Sla terug met je paard.
+Bc5|Zwart valt je paard aan.
+Be3|Bescherm je paard met een nieuw stuk.
+Qf6|Nu vallen er drie stukken je paard aan!
+c3|Nog een beschermer erbij. Een pion is de beste bewaker.
+Nge7|Zwart speelt het andere paard uit.
+Bc4|Speel je laatste loper uit. Nu kan je rokeren.` },
+  { naam: 'De hebberige dame', slot: 'Zwart won een pion, maar jouw stukken dansen rond de zwarte koning. Je paard dreigt naar c7 te springen.', z: `
+e4|Neem plaats in het midden.
+e5|Zwart ook.
+Nf3|Val e5 aan.
+Nc6|Zwart beschermt.
+d4|Open het midden.
+exd4|Zwart slaat.
+Nxd4|Sla terug.
+Qh4|De zwarte dame komt vroeg en wil e4 opeten.
+Nc3|Bescherm e4 en speel een stuk uit.
+Bb4|Zwart pent je paard, dus het beschermt e4 niet meer echt.
+Be2|Laat de pion maar los! Rokeren is nu belangrijker.
+Qxe4|De dame hapt toe.
+Nb5!|Spring naar b5! Je dreigt op c7 een vork op koning en toren.
+Bxc3+|Zwart ruilt en geeft schaak.
+bxc3|Sla terug met je pion. De dreiging op c7 blijft.
+Kd8|De koning moet zelf c7 beschermen. Nu mag hij niet meer rokeren!
+O-O|Breng eerst je eigen koning in veiligheid. Dan begint de aanval.` } ] },
+
+{ id: 'spanje', naam: 'Spaanse opening', land: 'Spanje', kant: 'w', wat: 'Zet druk op het paard dat e5 beschermt.',
+  plan: ['Loper naar b5: val de bewaker van e5 aan.', 'Rokeer vroeg en zet je toren op e1.', 'Maak met c3 en d4 een groot midden.'],
+  weetje: 'De Spaanse priester Ruy López schreef er in 1561 al over in zijn schaakboek.',
+  lijnen: [
+  { naam: 'De grote Spaanse weg', slot: 'Dit speelden bijna alle wereldkampioenen. Je volgende grote zet is d4.', z: `
+e4|Neem plaats in het midden.
+e5|Zwart ook.
+Nf3|Val e5 aan.
+Nc6|Zwart beschermt e5.
+Bb5|Zet druk op het paard dat e5 bewaakt.
+a6|Zwart vraagt: wat doet je loper nu?
+Ba4|Ga een stapje achteruit, maar blijf naar het paard kijken.
+Nf6|Zwart valt e4 aan.
+O-O|Rokeer nu al. Je pion op e4 komt later wel in orde.
+Be7|Zwart maakt zich klaar om te rokeren.
+Re1|Bescherm e4 met je toren.
+b5|Zwart jaagt je loper weg.
+Bb3|De loper gaat naar een mooi veld: hij kijkt nu naar f7.
+d6|Zwart beschermt e5.
+c3|Bereid d4 voor en geef je loper een vluchtweg.
+O-O|Zwart rokeert.
+h3|Houd de zwarte loper weg van g4. Daarna kan je d4 spelen.` },
+  { naam: 'Het muurtje van Berlijn', slot: 'Rustig en stevig. Je toren staat sterk op de open e-lijn.', z: `
+e4|Neem plaats in het midden.
+e5|Zwart ook.
+Nf3|Val e5 aan.
+Nc6|Zwart beschermt.
+Bb5|De Spaanse loper.
+Nf6|Zwart valt meteen e4 aan.
+O-O|Rokeer rustig. Wie e4 pakt, krijgt je toren op bezoek.
+Nxe4|Zwart pakt de pion.
+Re1|Val het paard aan met je toren.
+Nd6|Het paard loopt weg en valt je loper aan.
+Nxe5|Pak je pion terug.
+Be7|Zwart zet een stuk tussen de koning en je toren.
+Bf1|Breng je loper naar huis. Daar is hij veilig en staat hij niet in de weg.` },
+  { naam: 'Verborgen aanval', slot: 'Een aftrekaanval: je paard sprong weg, en ineens viel ook je toren de dame aan. Die kon niet meer ontsnappen.', z: `
+e4|Neem plaats in het midden.
+e5|Zwart ook.
+Nf3|Val e5 aan.
+Nc6|Zwart beschermt.
+Bb5|De Spaanse loper.
+Nf6|Zwart valt e4 aan.
+O-O|Rokeer eerst.
+Nxe4|Zwart pakt de pion.
+Re1|Je toren valt het paard aan.
+Nf6|Het paard loopt terug. Dat is een foutje: nu staat de e-lijn open!
+Nxe5|Pak de pion terug. Achter je paard loert de toren naar de koning.
+Qe7|Zwart valt je paard aan met de dame. Zie je de kans?
+Nxc6!|Spring weg en pak een paard! Nu valt ook je toren de dame aan.
+Qxe1+|De dame pakt nog snel je toren.
+Qxe1+|Maar jij pakt de dame, en het is ook nog schaak!` } ] },
+
+{ id: 'londen', naam: 'Londens systeem', land: 'Londen', kant: 'w', wat: 'Een stevige opstelling die je bijna altijd kan spelen.',
+  plan: ['Pion naar d4, loper naar f4.', 'Maak een driehoek van pionnen: c3, d4, e3.', 'Speel je loper uit vóór je e3 speelt, anders zit hij opgesloten.'],
+  weetje: 'De naam komt van een groot toernooi in Londen in 1922.',
+  lijnen: [
+  { naam: 'De driehoek', slot: 'Je pionnen op c3, d4 en e3 vormen een stevige driehoek. Je paard kan straks naar e5 springen.', z: `
+d4|Deze keer begin je met de d-pion. De dame beschermt hem al.
+d5|Zwart doet hetzelfde.
+Bf4|Speel je loper meteen naar buiten, voor je de poort sluit.
+Nf6|Zwart speelt een paard uit.
+e3|Bescherm d4. Je loper staat al veilig buiten.
+e6|Zwart sluit de eigen loper op. Die van jou is vrij!
+Nf3|Speel je paard uit.
+Bd6|Zwart wil lopers ruilen.
+Bg3|Ga een stapje achteruit. Als zwart ruilt, krijgt je toren een open lijn.
+O-O|Zwart rokeert.
+Bd3|Je andere loper kijkt naar h7, vlak bij de koning.
+c5|Zwart valt je midden aan.
+c3|De driehoek is af. Je midden staat als een huis.
+Nc6|Zwart zet nog meer druk op d4.
+Nbd2|Je laatste paard komt erbij. Nu kan je rokeren.` },
+  { naam: 'De dame zoekt b2', slot: 'Zwart viel je aan, maar je bleef rustig. Alles is beschermd.', z: `
+d4|Begin met de d-pion.
+d5|Zwart ook.
+Bf4|De loper gaat naar buiten.
+c5|Zwart valt meteen je midden aan.
+e3|Bescherm d4.
+Nc6|Zwart zet meer druk.
+c3|Maak de driehoek af.
+Qb6|De dame kijkt naar b2, het veld dat je loper achterliet.
+Qb3|Zet dame tegen dame. Zo is b2 meteen beschermd.
+c4|Zwart jaagt je dame weg.
+Qc2|Ga een stapje achteruit. Je houdt b2 in het oog en kijkt naar de schuine lijn.` },
+  { naam: 'Sprong naar c7', slot: 'Je paard op c7 was beschermd door je loper op f4. Slaat zwart je paard niet, dan pak je de toren op a8.', z: `
+d4|Begin met de d-pion.
+d5|Zwart ook.
+Bf4|Je loper kijkt helemaal naar c7.
+Nf6|Zwart speelt een paard uit.
+Nc3|Speel je paard uit. Het wil straks naar b5.
+e6|Zwart sluit de eigen loper op.
+Nb5|Val c7 aan met twee stukken: je paard en je loper!
+a6|Zwart wil je paard wegjagen en ziet het gevaar niet.
+Nxc7+!|Spring naar c7 met schaak! Je valt koning en toren aan.
+Qxc7|Zwart slaat je paard met de dame.
+Bxc7|En jouw loper pakt de dame.` } ] },
+
+{ id: 'wenen', naam: 'Weense opening', land: 'Wenen', kant: 'w', wat: 'Begin rustig en val dan aan met je f-pion.',
+  plan: ['Speel eerst je paard naar c3.', 'Val het midden aan met f4.', 'Houd je koning in de gaten, want f4 maakt een gaatje.'],
+  weetje: 'Carl Hamppe, een schaker uit Wenen, speelde ze in de 19de eeuw al.',
+  lijnen: [
+  { naam: 'Aanval met de f-pion', slot: 'Je hebt ruimte in het midden en een open f-lijn voor je toren. Rokeer snel!', z: `
+e4|Neem plaats in het midden.
+e5|Zwart ook.
+Nc3|Dit is de Weense zet. Je beschermt e4 en houdt je f-pion vrij.
+Nf6|Zwart speelt een paard uit.
+f4|Val e5 aan met je f-pion!
+d5|Zwart slaat terug in het midden. Dat is de beste zet.
+fxe5|Sla de pion.
+Nxe4|Zwart zet het paard in het midden.
+Nf3|Speel je paard uit. Zo kan de zwarte dame niet naar h4 met schaak.
+Be7|Zwart maakt zich klaar om te rokeren.
+d4|Bouw een groot midden. Je pion op e5 is nu goed beschermd.
+O-O|Zwart rokeert.
+Bd3|Val het paard aan en maak de weg vrij om te rokeren.` },
+  { naam: 'Zwart hapt toe', slot: 'Het zwarte paard moest terug naar huis. Jij hebt het hele midden!', z: `
+e4|Neem plaats in het midden.
+e5|Zwart ook.
+Nc3|De Weense zet.
+Nf6|Zwart speelt een paard uit.
+f4|Val e5 aan.
+exf4|Zwart slaat, maar dat is een foutje.
+e5!|Duw je pion naar voren! Het paard heeft bijna geen goede velden meer.
+Ng8|Het paard moet helemaal terug.
+Nf3|Speel je paard uit. Zo blijft de zwarte dame weg van h4.
+d6|Zwart valt je pion aan.
+d4|Bescherm hem en neem het hele midden.` },
+  { naam: 'Dame naar g4', slot: 'Je dame joeg zwart op, en je stukken staan goed. Dit is lastig spelen voor zwart.', z: `
+e4|Neem plaats in het midden.
+e5|Zwart ook.
+Nc3|De Weense zet.
+Nc6|Zwart speelt het andere paard uit.
+Bc4|Je loper kijkt naar f7.
+Bc5|Zwart doet je na.
+Qg4|Val pion g7 aan. Dit kan, omdat zwart nog geen paard op f6 heeft.
+g6|Zwart beschermt g7, maar maakt gaatjes bij de koning.
+Qf3|En nu dreig je mat op f7!
+Nf6|Zwart stopt de mat.
+Nge2|Speel je paard uit. Het laat de weg voor je dame vrij.
+d6|Zwart opent de weg voor de loper.
+d3|Open ook de weg voor jouw loper.` } ] },
+
+{ id: 'frankrijk', naam: 'Franse verdediging', land: 'Frankrijk', kant: 'z', wat: 'Bouw een stevige muur en val dan het midden aan.',
+  plan: ['Speel e6 en dan d5.', 'Val de witte pion op d4 aan met c5, paard c6 en dame b6.', 'Je loper op c8 zit wat opgesloten. Zoek er later een plekje voor.'],
+  weetje: 'In 1834 speelde Parijs per brief tegen Londen. De Fransen wonnen met deze opening, en zo kreeg ze haar naam.',
+  lijnen: [
+  { naam: 'Wit schuift door', slot: 'Al je stukken kijken naar d4. Wit moet de hele tijd verdedigen.', z: `
+e4|Wit begint in het midden.
+e6|Een klein stapje. Je bereidt d5 voor.
+d4|Wit neemt het hele midden.
+d5|Val meteen e4 aan.
+e5|Wit schuift door.
+c5|Val de onderkant van de witte pionnenketting aan!
+c3|Wit beschermt d4.
+Nc6|Val d4 nog een keer aan.
+Nf3|Wit beschermt weer.
+Qb6|Zet ook je dame erbij. Ze kijkt naar d4 én naar b2.
+Be2|Wit wil rokeren.
+cxd4|Ruil een pion, zodat d4 alleen komt te staan.
+cxd4|Wit slaat terug.
+Nge7|Je paard is op weg naar f5.
+Nc3|Wit speelt een paard uit.
+Nf5|Nog een aanvaller op d4. Dat zijn er al drie!` },
+  { naam: 'Pas op voor de valstrik', fout: { Nxd4: 'Dat is net de valstrik! Na de ruil op d4 geeft wit schaak op b5, en dan ben je je dame kwijt.' }, slot: 'Goed gezien! Door eerst Ld7 te spelen kon je de pion veilig pakken. Zonder die zet had wit met schaak op b5 je dame gewonnen.', z: `
+e4|Wit begint in het midden.
+e6|Bereid d5 voor.
+d4|Wit neemt het midden.
+d5|Val e4 aan.
+e5|Wit schuift door.
+c5|Val d4 aan.
+c3|Wit beschermt.
+Nc6|Meer druk op d4.
+Nf3|Wit beschermt weer.
+Qb6|De dame helpt mee.
+Bd3|Een valstrik! d4 lijkt gratis, maar wit wil schaak geven op b5.
+cxd4|Ruil eerst een pion.
+cxd4|Wit slaat terug.
+Bd7!|Pak d4 nog niet! Zet eerst je loper op d7, dan werkt schaak op b5 niet meer.
+O-O|Wit rokeert en vergeet d4.
+Nxd4!|Nu mag het wel: pak de pion.
+Nxd4|Wit slaat je paard.
+Qxd4|En jij slaat terug. Een pion gewonnen.` },
+  { naam: 'Paard naar c3', slot: 'Je valt het witte midden aan en je koning staat veilig.', z: `
+e4|Wit begint in het midden.
+e6|Bereid d5 voor.
+d4|Wit neemt het midden.
+d5|Val e4 aan.
+Nc3|Wit beschermt e4 met een paard.
+Nf6|Val e4 nog een keer aan.
+Bg5|Wit pent je paard.
+Be7|Maak je paard weer vrij.
+e5|Wit jaagt het paard weg.
+Nfd7|Ga achteruit. Je paard helpt straks bij c5.
+Bxe7|Wit ruilt lopers.
+Qxe7|Sla terug met je dame.
+f4|Wit beschermt e5.
+O-O|Breng je koning in veiligheid.
+Nf3|Wit speelt een paard uit.
+c5|Val het witte midden aan. Dat is altijd je plan in het Frans.` } ] },
+
+{ id: 'sicilie', naam: 'Siciliaanse draak', land: 'Sicilië', kant: 'z', wat: 'Laat je loper als een draak over het hele bord loeren.',
+  plan: ['Antwoord op e4 met c5.', 'Zet je loper op g7. Dat is je draak!', 'Rokeer kort en val aan langs de c-lijn.'],
+  weetje: 'Men zegt dat de zwarte pionnen lijken op het sterrenbeeld Draak.',
+  lijnen: [
+  { naam: 'De draak wordt wakker', slot: 'De loper op g7 is je draak: hij loert over het hele bord. Je toren krijgt straks de open c-lijn.', z: `
+e4|Wit begint in het midden.
+c5|Val d4 aan vanaf de zijkant. Zo speel je meteen anders dan wit.
+Nf3|Wit speelt een paard uit.
+d6|Houd e5 in het oog en open de weg voor je loper.
+d4|Wit opent het midden.
+cxd4|Ruil je c-pion voor een pion uit het midden. Goede ruil!
+Nxd4|Wit slaat terug.
+Nf6|Speel je paard uit en val e4 aan.
+Nc3|Wit beschermt e4.
+g6|Maak een nestje voor je draak.
+Be3|Wit speelt een loper uit.
+Bg7|Daar is de draak! Hij kijkt langs de hele lange schuine lijn.
+f3|Wit houdt je paard weg van g4.
+O-O|Breng je koning in veiligheid, achter de draak.
+Qd2|Wit wil lang rokeren en dan aanvallen.
+Nc6|Speel je paard uit en val d4 aan.` },
+  { naam: 'De dame te vroeg', slot: 'De witte dame moest weglopen, en jij kreeg er een zet bij. Je draak staat al klaar.', z: `
+e4|Wit begint in het midden.
+c5|De Siciliaanse zet.
+d4|Wit opent meteen het midden.
+cxd4|Sla de pion.
+Qxd4|Wit slaat terug met de dame. Dat is vroeg!
+Nc6!|Speel je paard uit en val de dame aan. Een gratis zet.
+Qe3|De dame loopt weg.
+g6|Maak plaats voor je draak.
+Nc3|Wit speelt een paard uit.
+Bg7|De draak kijkt langs de lange schuine lijn.
+Bd2|Wit wil lang rokeren.
+Nf6|Speel je tweede paard uit.
+O-O-O|Wit rokeert lang.
+O-O|En jij rokeert kort. Nu kan het gevecht beginnen.` },
+  { naam: 'De loper op c4', slot: 'Jouw pion joeg de loper weg en je kreeg een mooie plek in het midden.', z: `
+e4|Wit begint in het midden.
+c5|De Siciliaanse zet.
+Bc4|Wit mikt op f7. Daar weet jij raad mee!
+e6|Zet de weg van de loper dicht. Hij kijkt nu tegen een muur.
+Nc3|Wit speelt een paard uit.
+Nf6|Speel je paard uit en val e4 aan.
+d3|Wit beschermt e4.
+d5|Val de loper aan met je pion!
+exd5|Wit slaat.
+exd5|Sla terug. De loper staat nog altijd aangevallen.
+Bb3|De loper loopt weg.
+Be7|Speel je loper uit. Nu kan je rokeren.` } ] },
+
+{ id: 'scandinavie', naam: 'Scandinavische verdediging', land: 'Scandinavië', kant: 'z', wat: 'Val meteen aan met d5. Kort en krachtig.',
+  plan: ['Antwoord op e4 meteen met d5.', 'Ga met je dame naar a5: daar staat ze veilig.', 'Speel c6, dan heeft je dame altijd een weg terug.'],
+  weetje: 'Een van de oudste opgeschreven schaakpartijen, uit Valencia rond 1475, begon al zo.',
+  lijnen: [
+  { naam: 'De dame op a5', slot: 'Je muurtje op c6 en e6 staat stevig, en je loper staat er al buiten.', z: `
+e4|Wit begint in het midden.
+d5|Val e4 meteen aan!
+exd5|Wit slaat.
+Qxd5|Sla terug met je dame.
+Nc3|Wit valt je dame aan.
+Qa5|Ga naar a5. Daar staat ze veilig en pent ze straks het paard.
+d4|Wit neemt het midden.
+Nf6|Speel je paard uit.
+Nf3|Wit speelt nog een paard uit.
+c6|Geef je dame een weg terug en houd wit weg van b5 en d5.
+Bc4|Wit speelt de loper uit.
+Bf5|Speel je loper naar buiten, voor je de poort sluit.
+Bd2|Pas op, het paard op c3 kan nu wegspringen en je dame aanvallen.
+e6|Sluit de poort. Je muurtje is klaar.` },
+  { naam: 'Wit schuift door', slot: 'Dit lijkt op het Frans, maar dan beter: je loper staat al buiten de muur!', z: `
+e4|Wit begint in het midden.
+d5|Val e4 aan.
+e5|Wit slaat niet, maar schuift door.
+Bf5|Speel je loper uit nu het nog kan.
+d4|Wit beschermt e5.
+e6|Sluit de poort. Je loper is al buiten.
+Nf3|Wit speelt een paard uit.
+c5|Val het witte midden aan.
+c3|Wit beschermt d4.
+Nc6|Zet nog meer druk op d4.` },
+  { naam: 'Snel lang rokeren', slot: 'Na vijf zetten staat je koning veilig en kijkt je toren al naar d4. Dat is snel!', z: `
+e4|Wit begint in het midden.
+d5|Val e4 aan.
+exd5|Wit slaat.
+Qxd5|Sla terug met je dame.
+Nf3|Wit valt je dame niet aan.
+Bg4|Dan heb je tijd! Pen het paard aan de dame.
+Be2|Wit maakt het paard weer vrij.
+Nc6|Speel je paard uit.
+d4|Wit neemt het midden.
+O-O-O|Rokeer lang. Je toren helpt nu meteen mee tegen d4.` } ] },
+
+{ id: 'nederland', naam: 'Hollandse verdediging', land: 'Nederland', kant: 'z', wat: 'Jouw antwoord als wit met d4 begint: bouw een stenen muur.',
+  plan: ['Antwoord op d4 met f5.', 'Bouw een muur van pionnen: f5, e6, d5, c6.', 'Zet een paard op e4. Daar jaagt niemand het makkelijk weg.'],
+  weetje: 'Elias Stein, een schaker uit Den Haag, raadde deze opening in 1789 aan in zijn boek.',
+  lijnen: [
+  { naam: 'De stenen muur', slot: 'De muur staat! Je paard kan nu naar e4 springen.', z: `
+d4|Wit begint met de d-pion.
+f5|Pak meteen het veld e4 in het oog.
+g3|Wit maakt plaats voor de loper.
+Nf6|Je paard kijkt ook naar e4.
+Bg2|De loper kijkt over het bord.
+e6|De eerste steen van je muur.
+Nf3|Wit speelt een paard uit.
+d5|De tweede steen. Nu is e4 echt van jou.
+O-O|Wit rokeert.
+Bd6|Zet je loper klaar. Hij kijkt naar de witte koning.
+c4|Wit valt je muur aan.
+c6|De laatste steen. Je muur staat stevig.
+b3|Wit wil lopers ruilen op a3.
+Qe7|Je dame stopt dat plan: ze bewaakt a3.` },
+  { naam: 'De loper op g5', slot: 'Slim gespeeld. Met h6 en g5 achter de loper aanjagen is hier gevaarlijk: je koning komt dan open te staan.', z: `
+d4|Wit begint met de d-pion.
+f5|De Hollandse zet.
+Bg5|Wit wil je storen: als je paard naar f6 gaat, kan wit het slaan.
+g6|Blijf rustig. Maak een plekje voor je loper.
+Nc3|Wit speelt een paard uit en wil e4 spelen.
+d5|Stop e4 met je pion.
+e3|Wit opent de weg voor de andere loper.
+Bg7|Je loper kijkt naar d4 en maakt plaats om te rokeren.
+Nf3|Wit speelt een paard uit.
+Nf6|Nu mag het paard wel: je loper beschermt het.
+Bd3|Wit wil rokeren.
+O-O|Breng je koning in veiligheid.` },
+  { naam: 'Wit geeft een pion', slot: 'Je hebt een pion meer en een sterk paard in het midden. Speel nu rustig je stukken uit.', z: `
+d4|Wit begint met de d-pion.
+f5|De Hollandse zet.
+e4|Wit geeft een pion om snel te kunnen aanvallen.
+fxe4|Neem het cadeau aan.
+Nc3|Wit wil de pion terugwinnen.
+Nf6|Bescherm je pion en speel een stuk uit.
+Bg5|Wit wil je paard slaan.
+Nc6|Speel je andere paard uit en val d4 aan.
+d5|Wit jaagt je paard weg.
+Ne5|Spring naar het midden! Daar staat je paard prachtig.` } ] }
+];
+for (const o of OPENINGEN) o.lijnen.forEach((l, i) => { l.id = o.id + i; l.o = o; l.kant = l.kant || o.kant;
+  l.z = l.z.trim().split('\n').map(r => { const [z, ...u] = r.split('|'); return { san: z.replace('!', ''), kans: z.endsWith('!'), uit: u.join('|').trim() }; }); });
+
+/* Alle tekeningen: schaakstukken, landenpictogrammen en de kaart. Zelf getekend. */
+const STUK = (() => {
+  const voet = '<path d="M10.5 40h24v-3c0-1.7-1.3-2.7-3-2.7h-18c-1.700 0-3 1-3 2.7z"/>';
+  const d = {
+    1: '<path d="M18.300 20.500c.2 5.500-1.300 9.500-5 13.800h18.400c-3.700-4.300-5.200-8.300-5-13.800z"/><path d="M15.700 18.600h13.600v2.900H15.700z"/><circle cx="22.500" cy="13.600" r="5.700"/>' + voet,
+    2: '<path d="M14.300 34.300c-.2-6 6.400-8.300 6.700-13.300-2.200.7-3.600 1.500-4.900 3.300-1.300 1.800-3.700 2.200-5.200.3-1-1.300-.7-2.700.4-4.600 1.700-2.900 2.100-6.200 4.600-8.900l.3-5.300 4.300 3.300C29.300 9.600 34 16.200 33.600 24.500c-.2 4-1.500 6.300-1.300 9.800z"/>' + voet + '<path class="lijn" d="M24.500 13c3.500 2.500 5 6.500 4.700 11.500"/><circle class="punt" cx="18.300" cy="14.700" r="1.300"/>',
+    3: '<path d="M18.300 26c.2 3.500-1.300 5.800-4 8.300h16.400c-2.700-2.500-4.200-4.800-4-8.300z"/><path d="M22.500 8.800c-5.600 4-8.200 8-8.200 11.800 0 2.700 1.500 4.200 3.200 5.200h10c1.700-1 3.200-2.500 3.200-5.200 0-3.800-2.600-7.800-8.200-11.800z"/><path d="M16 25.300h13v2.700H16z"/><circle cx="22.500" cy="7" r="2.400"/>' + voet + '<path class="lijn" d="M26.300 14l-4.300 6"/>',
+    4: '<path d="M15.500 18.500l-1.500 15.800h17l-1.500-15.800z"/><path d="M11.500 8.500h5v3.300h3.500V8.500h5v3.300h3.500V8.500h5v7.700l-3.200 3H14.700l-3.200-3z"/>' + voet + '<path class="lijn" d="M15 30.500h15"/>',
+    5: '<path d="M8.500 13.500l6 16.300c.4 1.700 0 3-1 4.500h18c-1-1.500-1.400-2.800-1-4.500l6-16.300-7 8.300-2-11.800-5 11-5-11-2 11.800z"/>' + voet + '<circle cx="8" cy="12.300" r="2.300"/><circle cx="17.200" cy="8.300" r="2.300"/><circle cx="27.800" cy="8.300" r="2.300"/><circle cx="37" cy="12.300" r="2.300"/><path class="lijn" d="M15 29.800h15"/>',
+    6: '<path d="M21 3.500h3v3h3v2.900h-3v4h-3v-4h-3V6.500h3z"/><path d="M22.500 12.500c-2.700 0-4 2-4 4.300-4.500-3-10.300-.7-10.300 4.700 0 4.500 4.800 7 5.800 12.800h17c1-5.800 5.800-8.300 5.800-12.800 0-5.400-5.800-7.700-10.300-4.700 0-2.300-1.300-4.300-4-4.300z"/>' + voet + '<path class="lijn" d="M22.500 17v12M14.500 29.800h16"/>' };
+  return (p, extra = '') => `<svg class="stuk ${p > 0 ? 'wit' : 'zwart'} ${extra}" viewBox="4 1 37 41" aria-hidden="true">${d[Math.abs(p)]}</svg>`;
+})();
+
+const ICOON = {
+  belgie: '<path d="M13 22h22l-4 22H17z"/><path d="M15 8h4v12h-4zM21 4h4v16h-4zM27 7h4v13h-4z"/><path d="M33 11l3 .8-3 9h-2z"/>',
+  italie: '<g transform="rotate(9 24 44)"><path d="M16 41h16v4H16zM17 33h14v6H17zM17 25h14v6H17zM17 17h14v6H17zM17 9h14v6H17zM20 3h8v5h-8z"/></g>',
+  schotland: '<path d="M4 35c1-6 1-14 1-18 0-6 9-8 13-3l-1 3-7 1c1 5 0 12-1 17zM17 35c1-10 11-10 12 0zM32 35c1-8 9-8 10 0z"/><path d="M3 38h42v3H3z"/>',
+  spanje: '<g transform="rotate(38 24 24)"><circle cx="24" cy="35" r="9.500"/><circle cx="24" cy="23.500" r="7"/><path d="M22 2h4v18h-4zM20 0h8v6h-8z"/></g><circle cx="19" cy="30.500" r="3" class="gat"/>',
+  londen: '<path d="M24 1l6 10H18zM17 12h14v12H17zM19 25h10v16H19zM16 42h16v4H16z"/><circle cx="24" cy="18" r="4.300" class="gat"/><path d="M23.400 15h1.200v3h2v1.200h-3.200z"/>',
+  wenen: '<path d="M16 8l24-4v29h-4V14L20 17v21h-4z"/><ellipse cx="14.500" cy="38" rx="6.500" ry="5"/><ellipse cx="34.500" cy="33.500" rx="6.500" ry="5"/>',
+  frankrijk: '<path d="M22.500 2h3l1.500 14 3 13h-3.200c-1.400-2.500-4.200-2.500-5.600 0H18l3-13zM16 30h16l1 3H15zM14 34h20l5 11h-7c-1-10-15-10-16 0H9z"/>',
+  sicilie: '<path d="M3 43l14-22h14l14 22z"/><path d="M19 18c-7 0-8-8-2-9 1-6 11-7 13-1 6 0 6 9 0 10z"/><path class="gat" d="M22 21h4l1 9 3 6h-5l-2-5-3 3z"/>',
+  scandinavie: '<path d="M22 3h3v28h-3z"/><path d="M9 8h29l2 17H7z"/><path d="M1 24c4 1 4 7 7 7h32c3 0 3-6 7-7 0 11-6 17-13 17H14C7 41 1 35 1 24z"/><path class="gat" d="M15.500 8h3l-.5 17h-4zM28.500 8h3l1.500 17h-4z"/>',
+  nederland: '<path d="M18 20h12l4 25H14z"/><path d="M23 20.500L8 2l5-1 13 17zM25.500 20L40 1l3 5-15 16zM25 16l17 16-5 2-14-15zM23 21L8 36l-2-5 14-13z"/><path class="gat" d="M22 36h4v9h-4z"/>' };
+ICOON.pas = '<path d="M10 3h28a2 2 0 012 2v38a2 2 0 01-2 2H10a2 2 0 01-2-2V5a2 2 0 012-2z"/><circle class="gat" cx="24" cy="20" r="9"/><path d="M24 14l5 9H19z"/><path class="gat" d="M15 35h18v3H15z"/>';
+const icoon = id => `<svg class="icoon" viewBox="0 0 48 48" aria-hidden="true">${ICOON[id]}</svg>`;
+
+/* Kaart: Europa in schaakvelden. Elke rij = kolommen met land. */
+const KAART = (() => {
+  const rijen = ['11-15 17-22', '10-14 17-22', '8-14 16-22', '8-14 16-22', '8-14 18-22', '3-4 9 12-13 18-22', '3-4 10 12-13 17-22', '2-4 10-11 12 17-22', '1-2 4-5 10-11 13-22', '1-2 4-6 8-22', '1-2 4-6 8-22', '3-5 7-22', '6-22', '3-22', '5-22', '5-22', '5-11 13-22', '1-7 11-12 14-19', '1-7 10 12-13 15-22', '1-6 10 13-14 16-18 22', '1-5 7 10 14 16-17 19-22', '1-5 12-13 16-18 19-22', '1-4 10-11 13 17 19-22'];
+  const K = 24, H = 25; let s = '';
+  for (let r = 0; r < H; r++) for (let k = 0; k < K; k++) if ((r + k) % 2) s += `<rect class="zee" x="${k}" y="${r}" width="1" height="1"/>`;
+  rijen.forEach((r, i) => r.split(' ').forEach(x => { const [a, b = a] = x.split('-').map(Number); for (let k = a; k <= b; k++) { s += `<rect class="${(i + k) % 2 ? 'land1' : 'land2'}" x="${k + 1}" y="${i + 1}" width="1.010" height="1.010"/>`; } }));
+  /* plaats = midden van de speld, in velden */
+  const plek = { belgie: [8.9, 12.6], italie: [12.6, 18.1], schotland: [4.900, 6.900], spanje: [4.700, 20], londen: [6, 11.300], wenen: [15.400, 14.200], frankrijk: [7.400, 16], sicilie: [14.300, 22.600], scandinavie: [13.500, 4.200], nederland: [10.200, 9.700] };
+  return { svg: `<svg viewBox="0 0 ${K} ${H}" shape-rendering="crispEdges" aria-hidden="true">${s}</svg>`, plek, K, H };
+})();
+
+/* Schaakreis: schermen en spelverloop. */
+(() => {
+const { Stand, naam: vn, veld, denk, kies, NLWOORD } = Schaak;
+const $ = (s, w = document) => w.querySelector(s), $$ = (s, w = document) => [...w.querySelectorAll(s)];
+const app = $('#app'), esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const wacht = ms => new Promise(r => setTimeout(r, ms)), schud = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const een = a => a[Math.floor(Math.random() * a.length)], hoofd = t => t[0].toUpperCase() + t.slice(1);
+const LIJNEN = OPENINGEN.flatMap(o => o.lijnen), kleurNaam = z => z > 0 ? 'wit' : 'zwart';
+
+/* ---------- bewaren ---------- */
+const SLEUTEL = 'schaakreis.v1'; let D = { v: 1, spelers: [], log: [], geluid: true, stem: false }, kanBewaren = true;
+try { const x = JSON.parse(localStorage.getItem(SLEUTEL)); if (x && x.v === 1) D = Object.assign(D, x); } catch (e) {}
+const bewaar = () => { try { localStorage.setItem(SLEUTEL, JSON.stringify(D)); } catch (e) { kanBewaren = false; } };
+let ik = null;
+const KLEUREN = ['#ff8a5c', '#7ad0e8', '#b9a3f0', '#8fd694', '#ffd25e', '#f59ac0'], STUKKEN = [2, 4, 3, 5, 6, 1];
+const pion = s => `<span class="pion" style="background:${s.kleur}">${STUK(s.stuk)}</span>`;
+const vandaag = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+const PAUZE = [1, 3, 7, 16, 35];
+const vg = (l, s = ik) => s.lijnen[l.id] || {}, kent = (l, s = ik) => (vg(l, s).z || 0) > 0, moetHerhalen = (l, s = ik) => kent(l, s) && vg(l, s).due <= vandaag();
+const heeftStempel = (o, s = ik) => o.lijnen.every(l => kent(l, s));
+/* lijnen zonder blunder: een eerlijk begin voor een duel of een partij */
+const eerlijk = o => o.lijnen.filter(l => l.kant === o.kant && !l.z.some(x => x.kans));
+const stipjes = o => `<span class="stip3">${o.lijnen.map(l => `<i class="${kent(l) ? 'vol' : vg(l).o ? 'half' : ''}"></i>`).join('')}</span>`;
+
+/* ---------- geluid en stem ---------- */
+let ac;
+function klank(soort) {
+  if (!D.geluid) return;
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); const t = ac.currentTime;
+    const toon = (f, b, d, v, type = 'sine') => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t + b); g.gain.setValueAtTime(v, t + b); g.gain.exponentialRampToValueAtTime(.001, t + b + d); o.connect(g).connect(ac.destination); o.start(t + b); o.stop(t + b + d); };
+    if (soort === 'zet') { toon(190, 0, .09, .35, 'triangle'); toon(95, 0, .12, .35); }
+    if (soort === 'slag') { toon(150, 0, .12, .45, 'triangle'); toon(300, .03, .07, .2, 'square'); }
+    if (soort === 'mis') { toon(210, 0, .16, .2, 'triangle'); toon(160, .13, .22, .2, 'triangle'); }
+    if (soort === 'goed') { toon(660, 0, .14, .16); toon(880, .1, .22, .16); }
+    if (soort === 'feest') [523, 659, 784, 1047].forEach((f, i) => toon(f, i * .11, .35, .16));
+    if (soort === 'stempel') { toon(70, 0, .25, .7, 'triangle'); toon(140, 0, .08, .4, 'square'); }
+  } catch (e) {}
+}
+const synth = window.speechSynthesis; let stemNL = null;
+const zoekStem = () => { if (!synth) return; const v = synth.getVoices(); stemNL = v.find(x => /nl[-_]BE/i.test(x.lang)) || v.find(x => /^nl/i.test(x.lang)) || null; };
+if (synth) { zoekStem(); synth.onvoiceschanged = zoekStem; }
+const zwijg = () => { if (synth) synth.cancel(); };
+function zeg(t, altijd) { if (!synth || !(D.stem || altijd)) return; synth.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g, ' ').replace(/\b([a-h])([1-8])\b/g, '$1 $2').replace(/\bLd7\b/g, 'loper d 7')); u.lang = 'nl-BE'; if (stemNL) u.voice = stemNL; u.rate = .92; synth.speak(u); }
+
+/* ---------- navigatie ---------- */
+let beurt = 0; /* verhoogt bij elk nieuw scherm: oude timers stoppen dan vanzelf */
+let terugNaar = null, inPagina = false;
+function scherm(html, terug) {
+  beurt++; zwijg(); app.innerHTML = html; terugNaar = terug || null; window.scrollTo(0, 0);
+  if (terug && !inPagina) { inPagina = true; try { history.pushState({ s: 1 }, ''); } catch (e) {} }
+  const t = $('[data-terug]'); if (t) t.onclick = () => terug();
+  const g = $('[data-geluid]'); if (g) g.onclick = () => { D.geluid = !D.geluid; bewaar(); g.setAttribute('aria-pressed', D.geluid); klank('zet'); };
+  const s = $('[data-stem]'); if (s) s.onclick = () => { D.stem = !D.stem; bewaar(); s.setAttribute('aria-pressed', D.stem); D.stem ? zeg('Ik lees voor.') : zwijg(); };
+  return beurt;
+}
+window.addEventListener('popstate', () => { inPagina = false; if (terugNaar) terugNaar(); });
+const SVG = { terug: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>', geluid: '<svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg>', stem: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.500 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/></svg>' };
+const balk = (titel, terug = true, extra = '') => `<header class="balk">${terug ? `<button class="rond" data-terug aria-label="Terug">${SVG.terug}</button>` : ''}<h1>${titel}</h1>${extra}
+  <button class="rond" data-stem aria-pressed="${D.stem}" aria-label="Voorlezen aan of uit">${SVG.stem}</button><button class="rond" data-geluid aria-pressed="${D.geluid}" aria-label="Geluid aan of uit">${SVG.geluid}</button></header>`;
+
+/* ---------- het bord ---------- */
+class Bord {
+  constructor(el, { onder = 1, opZet = null } = {}) {
+    this.el = el; this.onder = onder; this.opZet = opZet; this.mag = false; this.st = new Stand(); this.stuk = {}; this.kies = null;
+    el.innerHTML = ''; this.v = {};
+    for (let r = 0; r < 8; r++) for (let k = 0; k < 8; k++) { const s = onder > 0 ? (7 - r) * 16 + k : r * 16 + 7 - k, d = document.createElement('div');
+      d.className = 'v' + (((s >> 4) + (s & 7)) % 2 ? '' : ' d'); d.style.left = k * 12.5 + '%'; d.style.top = r * 12.5 + '%';
+      if (k === 0) d.innerHTML += `<small class="r">${(s >> 4) + 1}</small>`; if (r === 7) d.innerHTML += `<small class="l">${'abcdefgh'[s & 7]}</small>`;
+      el.append(d); this.v[s] = d; }
+    this.pijl = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); this.pijl.setAttribute('viewBox', '0 0 8 8'); this.pijl.setAttribute('class', 'pijlen'); el.append(this.pijl);
+    el.onpointerdown = e => this.neer(e); el.onpointermove = e => this.beweeg(e); el.onpointerup = e => this.op(e); el.onpointercancel = () => this.los();
+  }
+  xy(s) { const k = s & 7, r = s >> 4; return this.onder > 0 ? [k, 7 - r] : [7 - k, r]; }
+  zetOp(p, s) { const [x, y] = this.xy(s); p.style.transform = `translate(${x * 100}%,${y * 100}%)`; }
+  toon(st) { this.st = st; for (const s in this.stuk) this.stuk[s].remove(); this.stuk = {};
+    for (let s = 0; s < 120; s++) if (!(s & 136) && st.b[s]) this.maak(s, st.b[s]); this.laatst(null); this.wisPijl(); this.ontkies(); this.matVeld(); }
+  maak(s, p) { const d = document.createElement('div'); d.className = 'p'; d.innerHTML = STUK(p); this.zetOp(d, s); this.el.insertBefore(d, this.pijl); this.stuk[s] = d; }
+  /* speelt een zet op de stand en laat ze zien */
+  speel(m, vlug) {
+    const z = this.st.z, slag = m.s; this.st.speel(m); const weg = m.f === 1 ? m.n - 16 * z : m.n;
+    if (slag && this.stuk[weg]) { const w = this.stuk[weg]; delete this.stuk[weg]; setTimeout(() => w.remove(), vlug ? 0 : 170); }
+    const p = this.stuk[m.v]; delete this.stuk[m.v]; this.stuk[m.n] = p; p.classList.toggle('vlug', !!vlug); this.zetOp(p, m.n); if (vlug) requestAnimationFrame(() => p.classList.remove('vlug'));
+    if (m.f === 2) { const o = m.n & 112, [a, b] = (m.n & 7) === 6 ? [o + 7, o + 5] : [o, o + 3]; this.stuk[b] = this.stuk[a]; delete this.stuk[a]; this.zetOp(this.stuk[b], b); }
+    if (m.pr) p.innerHTML = STUK(z * m.pr);
+    this.ontkies(); this.wisPijl(); this.laatst(m); this.matVeld(); klank(slag ? 'slag' : 'zet');
+  }
+  laatst(m) { $$('.laatst', this.el).forEach(x => x.classList.remove('laatst')); if (m) { this.v[m.v].classList.add('laatst'); this.v[m.n].classList.add('laatst'); } }
+  matVeld() { $$('.mat', this.el).forEach(x => x.classList.remove('mat')); if (this.st.schaak()) this.v[this.st.k[this.st.z > 0 ? 0 : 1]].classList.add('mat'); }
+  wisPijl() { this.pijl.innerHTML = ''; }
+  tekenPijl(m, kleur = '#e07b00') { const [a, b] = this.xy(m.v), [c, d] = this.xy(m.n), l = Math.hypot(c - a, d - b), ux = (c - a) / l, uy = (d - b) / l, ex = c + .5 - ux * .12, ey = d + .5 - uy * .12, hx = ex - ux * .38, hy = ey - uy * .38;
+    this.pijl.innerHTML += `<g fill="${kleur}" stroke="${kleur}" opacity=".85"><path d="M${a + .5 + ux * .3} ${b + .5 + uy * .3}L${hx} ${hy}" stroke-width=".17" fill="none"/><path stroke="none" d="M${ex} ${ey}L${hx - uy * .26} ${hy + ux * .26}L${hx + uy * .26} ${hy - ux * .26}z"/></g>`; }
+  ontkies() { this.kies = null; $$('.kies,.kan', this.el).forEach(x => x.classList.remove('kies', 'kan', 'vol')); }
+  kiesVeld(s) { this.ontkies(); this.kies = s; this.v[s].classList.add('kies'); for (const m of this.st.zetten()) if (m.v === s) this.v[m.n].classList.add('kan', ...(m.s ? ['vol'] : [])); }
+  uitPunt(e) { const r = this.el.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * 8), y = Math.floor((e.clientY - r.top) / r.height * 8); if (x < 0 || y < 0 || x > 7 || y > 7) return -1; return this.onder > 0 ? (7 - y) * 16 + x : y * 16 + 7 - x; }
+  neer(e) { if (!this.mag || $('.promo', this.el)) return; const s = this.uitPunt(e); if (s < 0) return;
+    if (this.st.b[s] * this.st.z > 0) { const al = this.kies === s; this.kiesVeld(s); this.sl = { s, al, x: e.clientX, y: e.clientY, p: this.stuk[s], weg: false }; try { this.el.setPointerCapture(e.pointerId); } catch (_) {} }
+    else if (this.kies !== null) this.probeer(this.kies, s); }
+  beweeg(e) { const q = this.sl; if (!q) return; if (!q.weg && Math.hypot(e.clientX - q.x, e.clientY - q.y) < 7) return; q.weg = true; q.p.classList.add('sleep'); const r = this.el.getBoundingClientRect(), b = r.width / 8;
+    q.p.style.transform = `translate(${e.clientX - r.left - b / 2}px,${e.clientY - r.top - b / 2}px)`; }
+  op(e) { const q = this.sl; this.sl = null; if (!q) return; q.p.classList.remove('sleep'); if (!q.weg) { if (q.al) this.ontkies(); return; } const n = this.uitPunt(e); this.zetOp(q.p, q.s); if (n >= 0 && n !== q.s) this.probeer(q.s, n, true); }
+  los() { if (this.sl) { this.sl.p.classList.remove('sleep'); this.zetOp(this.sl.p, this.sl.s); this.sl = null; } }
+  probeer(v, n, gesleept) { const l = this.st.zetten().filter(m => m.v === v && m.n === n); if (!l.length) { this.ontkies(); return; }
+    if (l.length === 1) { this.opZet(l[0], gesleept); return; }
+    const d = document.createElement('div'); d.className = 'promo'; d.onpointerdown = e => e.stopPropagation();
+    for (const pr of [5, 4, 3, 2]) { const b = document.createElement('button'); b.setAttribute('aria-label', NLWOORD[pr]); b.innerHTML = STUK(this.st.z * pr); b.onclick = () => { d.remove(); this.opZet(l.find(m => m.pr === pr)); }; d.append(b); } this.el.append(d); }
+}
+const zetTekst = (st, m) => hoofd(m.f === 2 ? ((m.n & 7) === 6 ? 'rokeer kort' : 'rokeer lang') : `${NLWOORD[m.p]} ${m.s ? 'slaat op' : 'naar'} ${vn(m.n)}`);
+
+/* ---------- start: wie speelt er? ---------- */
+function start() {
+  scherm(`<main class="start"><h1>Schaakreis</h1><p>Reis door Europa en leer in elk land een schaakopening.</p>
+    ${D.spelers.length ? `<div class="kiezers">${D.spelers.map((s, i) => `<button class="kiezer" data-i="${i}">${pion(s)}${esc(s.naam)}</button>`).join('')}</div>` : ''}
+    <div id="nieuw">${D.spelers.length ? (D.spelers.length < 6 ? '<button class="knop stil" id="erbij">Nog een speler</button>' : '') : ''}</div></main>`);
+  $$('.kiezer').forEach(b => b.onclick = () => { ik = D.spelers[b.dataset.i]; klank('goed'); thuis(); });
+  const vorm = () => { const n = D.spelers.length; let stuk = STUKKEN[n % 6], kleur = KLEUREN[n % 6];
+    $('#nieuw').innerHTML = `<form class="nieuw"><label>${n ? 'Hoe heet de volgende speler?' : 'Hoe heet je?'}<input id="nm" maxlength="14" autocomplete="off"></label><div>Kies je reisstuk<div class="keuzes" id="ks"></div></div><div>Kies je kleur<div class="keuzes" id="kk"></div></div><button class="knop">Speler toevoegen</button></form>`;
+    const teken = () => { $('#ks').innerHTML = STUKKEN.map(s => `<button type="button" aria-label="${NLWOORD[s]}" aria-pressed="${s === stuk}" data-s="${s}" style="background-color:${kleur}">${STUK(s)}</button>`).join(''); $('#kk').innerHTML = KLEUREN.map((k, i) => `<button type="button" aria-label="Kleur ${i + 1}" aria-pressed="${k === kleur}" data-k="${k}" style="background-color:${k}"></button>`).join('');
+      $$('[data-s]').forEach(b => b.onclick = () => { stuk = +b.dataset.s; teken(); }); $$('[data-k]').forEach(b => b.onclick = () => { kleur = b.dataset.k; teken(); }); }; teken();
+    $('.nieuw').onsubmit = e => { e.preventDefault(); const naam = $('#nm').value.trim(); if (!naam) { $('#nm').focus(); return; } D.spelers.push({ id: Date.now().toString(36), naam, stuk, kleur, lijnen: {}, plaats: 'belgie', best: {}, gewonnen: {} }); bewaar(); start(); }; };
+  if (!D.spelers.length) vorm(); else if ($('#erbij')) $('#erbij').onclick = vorm;
+}
+
+/* ---------- kaart ---------- */
+function voorstel() {
+  const h = LIJNEN.filter(l => moetHerhalen(l)).sort((a, b) => vg(a).due - vg(b).due)[0];
+  if (h) return { l: h, modus: 'zelf', titel: 'Even opfrissen', tekst: `Weet je de ${h.o.naam} nog? Speel "${h.naam}" uit je hoofd.`, knop: 'Speel uit je hoofd' };
+  const half = LIJNEN.find(l => vg(l).o && !kent(l)); if (half) return { l: half, modus: 'zelf', titel: `Verder in ${half.o.land}`, tekst: `Je hebt "${half.naam}" al ontdekt. Lukt het nu uit je hoofd?`, knop: 'Speel uit je hoofd' };
+  const n = LIJNEN.find(l => !vg(l).o); if (n) return { l: n, modus: 'ontdek', titel: `Volgende stop: ${n.o.land}`, tekst: `${n.o.naam}, "${n.naam}". Je speelt met ${n.kant === 'w' ? 'wit' : 'zwart'}.`, knop: 'Vertrek' };
+  return null;
+}
+function thuis() {
+  const v = voorstel(), aantal = OPENINGEN.filter(o => heeftStempel(o)).length, [px, py] = KAART.plek[ik.plaats] || KAART.plek.belgie;
+  scherm(`<div class="thuis">${balk('Schaakreis', false, `<button class="speler" id="wissel" aria-label="Wissel van speler">${pion(ik)}<span>${esc(ik.naam)}</span></button>`)}
+    <div class="kaartvak"><div class="kaart">${KAART.svg}${OPENINGEN.map(o => { const [x, y] = KAART.plek[o.id]; return `<button class="speld ${o.kant} ${heeftStempel(o) ? 'klaar' : ''}" style="left:${x / KAART.K * 100}%;top:${y / KAART.H * 100}%" data-o="${o.id}" aria-label="${o.land}: ${o.naam}"><span class="schijf">${icoon(o.id)}</span><b>${o.land}</b>${stipjes(o)}</button>`; }).join('')}
+      <span class="reiziger" style="left:${px / KAART.K * 100}%;top:${py / KAART.H * 100}%">${pion(ik)}</span></div></div>
+    <div class="zij">
+      <section class="ticket">${v ? `<h2>${v.titel}</h2><p>${v.tekst}</p><div class="scheur"></div><button class="knop" id="ga">${v.knop}</button>` : `<h2>Wereldreiziger!</h2><p>Je kent alle lijnen. Speel ze nu tegen elkaar op het echte bord.</p><div class="scheur"></div><button class="knop" id="ga">Naar het echte bord</button>`}</section>
+      <nav class="menu">
+        <button data-m="duel"><span class="plaatje">${STUK(2)}</span><span><b>Met twee aan het echte bord</b>Leg de tablet ernaast en speel</span></button>
+        <button data-m="comp"><span class="plaatje">${STUK(-4)}</span><span><b>Tegen de computer</b>Kies hoe sterk hij is</span></button>
+        <button data-m="kans"><span class="plaatje">${STUK(5)}</span><span><b>Grijp je kans</b>Vind de sterke zet</span></button>
+        <button data-m="land"><span class="plaatje">${STUK(-3)}</span><span><b>Welk land is dit?</b>Herken de opening</span></button>
+        <button data-m="pas"><span class="plaatje">${icoon('pas')}</span><span><b>Mijn paspoort</b>${aantal} van ${OPENINGEN.length} stempels</span></button>
+      </nav>
+      <div class="legende"><span><i></i>je speelt wit</span><span><i class="z"></i>je speelt zwart</span></div>
+      ${kanBewaren ? '' : '<p class="legende">Let op: deze browser bewaart je reis niet. Open de app in Chrome.</p>'}
+      <div class="maker">© T. Gaerdelen</div>
+    </div></div>`);
+  $('#wissel').onclick = start; $('#ga').onclick = () => v ? reis(v.l.o, () => les(v.l, v.modus)) : duelKies();
+  $$('.speld').forEach(b => b.onclick = () => { const o = OPENINGEN.find(x => x.id === b.dataset.o); reis(o, () => land(o)); });
+  const m = { duel: () => duelKies(), comp: () => compKies(), kans: kansSpel, land: landSpel, pas: paspoort }; $$('[data-m]').forEach(b => b.onclick = () => m[b.dataset.m]());
+}
+async function reis(o, dan) { const b = beurt; if (ik.plaats !== o.id) { ik.plaats = o.id; bewaar(); const r = $('.reiziger'), [x, y] = KAART.plek[o.id]; r.style.left = x / KAART.K * 100 + '%'; r.style.top = y / KAART.H * 100 + '%'; await wacht(matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 950); } if (b === beurt) dan(); }
+
+/* ---------- landpagina ---------- */
+function land(o) {
+  const st = heeftStempel(o);
+  scherm(`<div class="pagina">${balk(o.land)}<main class="blad land"><section><div class="landkop"><span class="stempel ${o.kant} ${st ? '' : 'leeg'}">${icoon(o.id)}</span><div><h2>${o.naam}</h2><p class="stil-tekst">Je speelt ${o.kant === 'w' ? 'wit' : 'zwart'}. ${st ? 'Stempel verdiend!' : 'Ken je de drie lijnen? Dan krijg je de stempel.'}</p></div></div>
+    <p>${o.wat}</p><h3 style="margin-top:18px">Jouw plan</h3><ul class="plan">${o.plan.map(p => `<li>${STUK(o.kant === 'w' ? 1 : -1)}<span>${p}</span></li>`).join('')}</ul><p class="weetje">${o.weetje}</p></section>
+    <section>${o.lijnen.map((l, i) => { const k = kent(l), op = moetHerhalen(l), ont = vg(l).o; return `<div class="lijn-kaart"><h3>${l.naam}<span class="staat ${op ? 'op' : k ? 'ok' : ''}">${op ? 'Even opfrissen' : k ? 'Je kent ze' : ont ? 'Ontdekt' : 'Nieuw'}</span></h3>${l.kant !== o.kant ? `<p class="stil-tekst" style="margin:-4px 0 10px">Hier speel je met ${l.kant === 'w' ? 'wit' : 'zwart'}.</p>` : ''}<div class="rij"><button class="knop ${ont ? 'stil' : ''}" data-a="ontdek" data-i="${i}">Ontdek</button><button class="knop ${ont ? '' : 'stil'}" data-a="zelf" data-i="${i}">Uit je hoofd</button>${k && !l.z[l.z.length - 1].san.includes('#') ? `<button class="knop stil" data-a="verder" data-i="${i}">Speel verder</button>` : ''}</div></div>`; }).join('')}
+    <div class="rij" style="margin-top:18px"><button class="knop groen" id="echt">Speel dit met twee op het echte bord</button></div></section></main></div>`, thuis);
+  $$('[data-a]').forEach(b => b.onclick = () => { const l = o.lijnen[b.dataset.i]; b.dataset.a === 'verder' ? compStart({ niveau: ik.niveau ?? 0, kant: l.kant === 'w' ? 1 : -1, lijn: l, terug: () => land(o) }) : les(l, b.dataset.a); });
+  $('#echt').onclick = () => duelKies(o);
+}
+
+/* ---------- les: ontdekken of uit het hoofd ---------- */
+const spelScherm = (titel, terug, zij) => scherm(`<div class="spel">${balk(titel)}<div class="tafel"><div class="bord" id="bord"></div><aside class="coach" id="coach">${zij || ''}</aside></div></div>`, terug);
+const stappen = (n, nu, mis = {}) => `<div class="stappen" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${mis[i] ? 'mis' : i < nu ? 'af' : i === nu ? 'nu' : ''}"></i>`).join('')}</div>`;
+
+/* legt uit wat er misgaat na een andere zet */
+function waaromNiet(st, m, doel) {
+  const s = st.kopie(), z = s.z, voor = denk(st, { diepte: 5, ms: 550, breed: 1 }), w = x => voor.find(y => y.m.v === x.v && y.m.n === x.n && (!x.pr || y.m.pr === x.pr))?.w ?? 0, verlies = w(doel) - w(m); s.speel(m);
+  const e = s.einde(); if (e === 'mat') return { t: 'Wauw, dat is mat! Maar we oefenen nu een andere zet.', zacht: 1 };
+  if (verlies > 130 && s.zetten().length) { const a = denk(s, { diepte: 5, ms: 350 })[0]; if (a.w > 29900) return { t: 'Pas op: dan kan de ander mat geven!', pijl: a.m, st: s };
+    if (a.m.s) return { t: `Pas op: dan slaat ${kleurNaam(-z)} je ${NLWOORD[a.m.s]} op ${vn(a.m.n)}.`, pijl: a.m, st: s }; }
+  if (Math.abs(verlies) <= 45) return { t: 'Dat is geen slechte zet, maar in deze lijn zoeken we een andere.', zacht: 1 };
+  return { t: 'Nog niet. Kijk eens naar de tip.', zacht: 1 };
+}
+
+async function les(l, modus) {
+  const terug = () => land(l.o), b0 = spelScherm(`${l.o.land}: ${l.naam}`, terug), mij = l.kant === 'w' ? 1 : -1, st = new Stand(), c = $('#coach');
+  const eigen = l.z.filter((_, i) => (i % 2 === 0) === (mij > 0)).length; let i = 0, fouten = 0, pogingen = 0, vorige = '', mis = {}, nr = 0, bezig = false, mist = 0;
+  const bord = new Bord($('#bord'), { onder: mij, opZet: probeer }); bord.toon(st);
+  const leeft = () => beurt === b0;
+  function vraag(extra = '') {
+    const x = l.z[i], m = st.vanSan(x.san), ontdek = modus === 'ontdek'; bord.mag = true;
+    if (ontdek) { bord.tekenPijl(m); c.innerHTML = `${stappen(eigen, nr, mis)}<p class="vorige">${vorige || 'Jij begint. Volg de pijl.'}</p><div class="zeg"><span class="zet">${zetTekst(st, m)}</span>${x.uit}</div>${extra}<div class="duw rij"><button class="knop stil" id="lees">Lees voor</button></div>`; zeg(vorige + ' ' + st.spreek(m) + '. ' + x.uit); }
+    else { c.innerHTML = `${stappen(eigen, nr, mis)}<p class="vorige">${vorige || 'Jij begint.'}</p><div class="zeg"><span class="zet">Wat speel je?</span>${extra}</div><div class="duw rij">${pogingen ? '' : '<button class="knop stil" id="tip">Geef een tip</button>'}<button class="knop stil" id="toon">Toon de zet</button></div>`; if (!extra) zeg(vorige + ' Wat speel je?'); }
+    if ($('#lees')) $('#lees').onclick = () => zeg(vorige + ' ' + st.spreek(m) + '. ' + x.uit, true);
+    if ($('#tip')) $('#tip').onclick = () => { pogingen = Math.max(1, pogingen); zeg(x.uit); vraag(`<p class="let zacht"><b>Tip:</b> ${x.uit}</p>`); };
+    if ($('#toon')) $('#toon').onclick = () => { misser(); bord.wisPijl(); bord.tekenPijl(m); vraag(`<p class="let zacht"><b>${zetTekst(st, m)}.</b> ${x.uit}</p>`); bord.tekenPijl(m); };
+  }
+  function misser() { if (!mis[nr]) { mis[nr] = true; fouten++; } }
+  async function probeer(m, gesleept) {
+    if (bezig) return; const x = l.z[i], doel = st.vanSan(x.san);
+    if (m.v !== doel.v || m.n !== doel.n) {
+      if (modus === 'ontdek') { klank('mis'); bord.ontkies(); vraag('<p class="let zacht">Volg eerst de pijl. Straks mag je het zelf proberen.</p>'); bord.wisPijl(); bord.tekenPijl(doel); return; }
+      bezig = true; klank('mis'); mist++; pogingen++; if (pogingen > 1) misser(); const eigenUitleg = l.fout && l.fout[st.san(m)], w = eigenUitleg ? { t: eigenUitleg } : waaromNiet(st, m, doel); bord.ontkies(); bord.wisPijl();
+      if (w.pijl) { bord.mag = false; const proef = w.st; bord.toon(proef); bord.laatst(m); bord.tekenPijl(w.pijl, '#d63d2e'); c.querySelector('.zeg').innerHTML = `<p class="let">${w.t}</p>`; $('.duw', c).innerHTML = '<button class="knop" id="ok">Zet terug</button>'; zeg(w.t); $('#ok').onclick = () => { bord.toon(st); bezig = false; hint(); }; }
+      else { bezig = false; hint(w.t); }
+      function hint(t) { const tw = pogingen > 1; vraag(`${t ? `<p class="let zacht">${t}</p>` : ''}<p style="margin-top:10px"><b>Tip:</b> ${x.uit}</p>`); if (tw) bord.tekenPijl(doel); }
+      return;
+    }
+    bord.mag = false; bord.speel(m, gesleept); nr++; pogingen = 0; i++; vorige = '';
+    if (modus === 'zelf') { c.querySelector('.zeg').innerHTML = `<p class="goed">${x.uit}</p>`; $('.duw', c).innerHTML = ''; }
+    await wacht(modus === 'zelf' ? 1300 : 600); if (leeft()) verder();
+  }
+  async function verder() {
+    if (i >= l.z.length) return klaar();
+    if ((st.z) !== mij) { const x = l.z[i], m = st.vanSan(x.san), t = zetTekst(st, m); await wacht(250); if (!leeft()) return; bord.speel(m); vorige = `<b>${t}.</b> ${x.uit}`; i++; if (i >= l.z.length) { c.innerHTML = `${stappen(eigen, nr, mis)}<p class="vorige">${vorige}</p>`; await wacht(2200); return leeft() && klaar(); } await wacht(350); if (!leeft()) return; }
+    vraag();
+  }
+  function klaar() {
+    const had = heeftStempel(l.o), s = ik.lijnen[l.id] = vg(l); bord.mag = false; let kop, tekst;
+    if (modus === 'ontdek') { s.o = 1; kop = 'Lijn ontdekt!'; tekst = l.slot; klank('goed'); }
+    else if (fouten <= 1) { const al = s.z || 0; s.o = 1; if (!al || s.due <= vandaag()) { s.z = Math.min(al + 1, PAUZE.length); s.due = vandaag() + PAUZE[s.z - 1]; } kop = fouten || mist ? 'Knap, je kent de lijn!' : 'Foutloos uit je hoofd!'; tekst = l.slot; klank('feest'); }
+    else { s.o = 1; if (s.z) s.due = vandaag(); kop = 'Goed geoefend'; tekst = `Bij ${fouten} zetten kreeg je hulp. Met hoogstens één keer hulp ken je de lijn. Nog eens?`; klank('goed'); }
+    bewaar(); const nieuw = !had && heeftStempel(l.o), goed = modus === 'zelf' && fouten <= 1; if (nieuw) setTimeout(() => klank('stempel'), 250);
+    c.innerHTML = `${stappen(eigen, eigen, mis)}${nieuw ? `<span class="stempel vers ${l.o.kant}" style="margin:6px auto">${icoon(l.o.id)}</span>` : ''}<h2>${nieuw ? `Stempel van ${l.o.land}!` : kop}</h2><p>${tekst}</p><div class="duw rij">${goed && st.zetten().length ? '<button class="knop" id="a">Speel verder tegen de computer</button>' : `<button class="knop" id="a">${modus === 'ontdek' ? 'Nu uit je hoofd' : 'Nog eens'}</button>`}<button class="knop stil" id="b">Naar ${l.o.land}</button></div>`;
+    zeg(kop + ' ' + tekst); $('#a').onclick = () => goed && st.zetten().length ? compStart({ niveau: ik.niveau ?? 0, kant: mij, lijn: l, terug }) : les(l, 'zelf'); $('#b').onclick = terug;
+  }
+  if (mij > 0) vraag(); else { c.innerHTML = '<div class="zeg"><span class="zet">Wit begint.</span>Kijk goed.</div>'; await wacht(500); if (leeft()) verder(); }
+}
+
+/* ---------- tegen de computer ---------- */
+const NIVEAUS = [['Toerist', 'maakt vaak foutjes'], ['Reiziger', 'let al wat beter op'], ['Gids', 'ziet de meeste vorken'], ['Kapitein', 'speelt echt sterk']];
+function compKies() {
+  let niveau = ik.niveau ?? 0, kant = 1, van = null;
+  const teken = () => { scherm(`<div class="pagina">${balk('Tegen de computer')}<main class="blad"><h2>Hoe sterk is de computer?</h2><div class="opties" style="margin-top:12px">${NIVEAUS.map(([n, u], i) => `<button class="optie" aria-pressed="${i === niveau}" data-n="${i}"><span>${n}<br><span class="stil-tekst">${u}${ik.gewonnen[i] ? `<br>${ik.gewonnen[i]} keer gewonnen` : ''}</span></span></button>`).join('')}</div>
+    <div class="blok"><h2>Waar begin je?</h2><div class="opties"><button class="optie" aria-pressed="${!van}" data-v="">${`<span style="width:34px;flex:none">${STUK(6)}</span>`}Gewoon vanaf het begin</button>${OPENINGEN.map(o => `<button class="optie" aria-pressed="${van === o}" data-v="${o.id}">${icoon(o.id)}${o.naam}</button>`).join('')}</div></div>
+    ${van ? `<p class="stil-tekst" style="margin-top:14px">Je speelt ${van.kant === 'w' ? 'wit' : 'zwart'}. De openingszetten staan al op het bord.</p>` : `<div class="blok"><h2>Welke kleur neem je?</h2><div class="opties"><button class="optie" aria-pressed="${kant === 1}" data-k="1"><span style="width:34px">${STUK(6)}</span>Wit</button><button class="optie" aria-pressed="${kant === -1}" data-k="-1"><span style="width:34px">${STUK(-6)}</span>Zwart</button></div></div>`}
+    <div class="blok"><button class="knop" id="s">Start de partij</button></div></main></div>`, thuis);
+    $$('[data-n]').forEach(b => b.onclick = () => { niveau = +b.dataset.n; her(); }); $$('[data-v]').forEach(b => b.onclick = () => { van = OPENINGEN.find(o => o.id === b.dataset.v) || null; her(); }); $$('[data-k]').forEach(b => b.onclick = () => { kant = +b.dataset.k; her(); });
+    $('#s').onclick = () => { ik.niveau = niveau; bewaar(); const l = van && een(eerlijk(van)); compStart({ niveau, kant: l ? (l.kant === 'w' ? 1 : -1) : kant, lijn: l, terug: compKies }); }; };
+  const her = () => { const y = window.scrollY; teken(); window.scrollTo(0, y); }; teken();
+}
+/* welke lijnen passen bij de gespeelde zetten? */
+const boek = h => LIJNEN.filter(l => l.z.length > h.length && h.every((s, i) => l.z[i].san === s));
+const herken = h => { const p = LIJNEN.filter(l => h.length >= 2 && l.z.length >= h.length && h.every((s, i) => l.z[i].san === s)); return p.length && p.every(l => l.o === p[0].o) ? p[0].o : null; };
+function compStart({ niveau, kant, lijn, terug }) {
+  const b0 = spelScherm(`Tegen de ${NIVEAUS[niveau][0]}`, terug), st = new Stand(), c = $('#coach'), h = [], nl = []; let start = 0, op = null, geteld = false, denkt = false;
+  if (lijn) { for (const x of lijn.z) { const m = st.vanSan(x.san); h.push(x.san); nl.push(st.san(m, 1)); st.speel(m); } start = h.length; op = lijn.o; }
+  const bord = new Bord($('#bord'), { onder: kant, opZet: (m, g) => { if (denkt) return; doe(m, g); } }); bord.toon(st);
+  const doe = (m, g) => { h.push(st.san(m)); nl.push(st.san(m, 1)); bord.speel(m, g); op = herken(h) || op; teken(); };
+  function teken(extra = '') {
+    if (beurt !== b0) return; const e = st.einde(), beurtIk = st.z === kant; bord.mag = !e && beurtIk; let kop, tekst = '';
+    if (e) { const win = e === 'mat' && !beurtIk; kop = e === 'mat' ? (win ? 'Schaakmat! Jij wint!' : 'Schaakmat. De computer wint.') : 'Gelijkspel'; tekst = e === 'mat' ? (win ? 'Sterk gespeeld.' : 'Neem je laatste zet terug en probeer iets anders, of begin opnieuw.') : e === 'pat' ? 'Pat: er kan niets meer bewegen, maar de koning staat niet schaak.' : e === 'herhaling' ? 'Drie keer dezelfde stelling.' : e === 'materiaal' ? 'Er zijn te weinig stukken over om mat te geven.' : 'Vijftig zetten zonder pion of slag.';
+      if (!geteld) { geteld = true; klank(win ? 'feest' : 'goed'); if (win) { ik.gewonnen[niveau] = (ik.gewonnen[niveau] || 0) + 1; bewaar(); } } }
+    else kop = beurtIk ? (st.schaak() ? 'Je staat schaak!' : 'Jij bent aan zet') : 'De computer denkt na';
+    const rijen = []; for (let i = 0; i < nl.length; i += 2) rijen.push(`<span><b>${i / 2 + 1}.</b> ${nl[i]} ${nl[i + 1] || ''}</span>`);
+    c.innerHTML = `<h2>${kop}</h2>${op ? `<div class="rij" style="flex-wrap:nowrap;font-weight:600"><span style="font-size:36px">${icoon(op.id)}</span>${op.naam}</div>${!e && h.length === start ? `<p>Je plan: ${op.plan[op.plan.length - 1]}</p>` : ''}` : ''}<p>${tekst}</p>${extra}<div class="zetten">${rijen.join(' ')}</div><div class="duw rij">${e ? '<button class="knop" id="nw">Nieuwe partij</button>' : `<button class="knop stil" id="hint" ${beurtIk ? '' : 'disabled'}>Geef een tip</button>`}<button class="knop stil" id="tr" ${h.length >= start + (beurtIk ? 2 : 1) && (beurtIk || e) ? '' : 'disabled'}>Neem terug</button></div>`;
+    const z = $('.zetten', c); z.scrollTop = z.scrollHeight;
+    if ($('#nw')) $('#nw').onclick = () => compStart({ niveau, kant, lijn, terug });
+    if ($('#hint')) $('#hint').onclick = () => { const m = denk(st, { diepte: 5, ms: 900 })[0].m; bord.wisPijl(); bord.tekenPijl(m); teken(`<p class="let zacht">${zetTekst(st, m)} is een goed idee. Zie je waarom?</p>`); };
+    $('#tr').onclick = () => { const n = st.z === kant ? 2 : 1; for (let i = 0; i < n; i++) { st.neemTerug(); h.pop(); nl.pop(); } geteld = false; bord.toon(st); teken(); };
+    if (!e && !beurtIk) { denkt = true; setTimeout(() => { if (beurt !== b0) return; const bk = !lijn && boek(h); const m = bk && bk.length ? st.vanSan(een(bk).z[h.length].san) : kies(st, niveau); denkt = false; doe(m); }, 550); }
+  }
+  teken();
+}
+
+/* ---------- grijp je kans ---------- */
+function kansSpel() {
+  const lijst = schud(LIJNEN.flatMap(l => l.z.map((x, i) => x.kans ? { l, i } : 0).filter(Boolean))).slice(0, 6); let n = 0, punten = 0;
+  const b0 = spelScherm('Grijp je kans', thuis), c = $('#coach');
+  function volgende() {
+    if (n >= lijst.length) return eindeSpel(c, 'kans', punten, lijst.length, kansSpel);
+    const { l, i } = lijst[n], st = new Stand(); for (let k = 0; k < i - 1; k++) st.speel(st.vanSan(l.z[k].san)); let po = 0, vast = false;
+    const mij = i % 2 ? -1 : 1, bord = new Bord($('#bord'), { onder: mij, opZet: async (m, g) => { if (vast) return; const doel = st.vanSan(l.z[i].san); let ok = m.v === doel.v && m.n === doel.n;
+      const goedT = ok ? l.z[i].uit : 'Ook heel sterk! Goed gevonden.'; if (!ok) { const d = denk(st, { diepte: 4, ms: 600, breed: 1 }), w = x => d.find(y => y.m.v === x.v && y.m.n === x.n)?.w ?? -9999; ok = d[0].w - w(m) < 30 && w(m) > 100; }
+      if (ok) { vast = true; bord.mag = false; bord.speel(m, g); if (!po) punten++; klank('goed'); zeg(goedT); tekst('Ja!', `<p class="goed">${goedT}</p>`, 'Volgende'); }
+      else { po++; klank('mis'); const w = waaromNiet(st, m, doel); bord.ontkies(); bord.wisPijl(); if (po > 1) { bord.tekenPijl(doel); } tekst('Nog eens kijken', `<p class="let zacht">${w.t.replace(' Kijk eens naar de tip.', '')}</p><p style="margin-top:10px">${po > 1 ? 'Volg de pijl.' : 'Kijk naar schaak, slaan en aanvallen op twee stukken tegelijk.'}</p>`); } } });
+    const tekst = (k, t, knop) => { c.innerHTML = `${stappen(lijst.length, n)}<div class="zeg"><span class="zet">${k}</span>${t}</div><div class="duw rij">${knop ? `<button class="knop" id="v">${knop}</button>` : ''}</div>`; if (knop) $('#v').onclick = () => { n++; volgende(); }; };
+    bord.toon(st); tekst('Kijk goed', 'De ander doet een zet.');
+    setTimeout(() => { if (beurt !== b0) return; const m = st.vanSan(l.z[i - 1].san); bord.speel(m); bord.mag = true; tekst(`Jij speelt ${kleurNaam(mij)}`, 'Er ligt een kans klaar. Welke zet is hier heel sterk?'); }, 800);
+  }
+  volgende();
+}
+function eindeSpel(c, id, p, n, opnieuw) {
+  const oud = ik.best[id] || 0, rec = p > oud; if (rec) { ik.best[id] = p; bewaar(); } klank(p === n ? 'feest' : 'goed');
+  c.innerHTML = `${stappen(n, n)}<h2>${p} van ${n} in één keer</h2><p>${p === n ? 'Alles juist, geweldig!' : rec && oud ? 'Dat is een nieuw record!' : `Je beste score is ${Math.max(p, oud)}.`}</p><div class="duw rij"><button class="knop" id="a">Nog een ronde</button><button class="knop stil" id="b">Naar de kaart</button></div>`; $('#a').onclick = opnieuw; $('#b').onclick = thuis;
+}
+
+/* ---------- welk land is dit? ---------- */
+function landSpel() {
+  const vragen = schud(OPENINGEN).slice(0, 6).map(o => een(o.lijnen)); let n = 0, punten = 0; const b0 = spelScherm('Welk land is dit?', thuis), c = $('#coach');
+  /* eerste moment waarop de opening niet meer met een andere te verwarren is */
+  const uniek = l => { for (let k = 2; k <= l.z.length; k++) if (herken(l.z.slice(0, k).map(x => x.san)) === l.o) return k; return l.z.length; };
+  async function volgende() {
+    if (n >= vragen.length) return eindeSpel(c, 'land', punten, vragen.length, landSpel);
+    const l = vragen[n], st = new Stand(), bord = new Bord($('#bord'), { onder: l.o.kant === 'w' ? 1 : -1 }), tot = Math.max(uniek(l), Math.min(l.z.length, l.o.id === 'belgie' ? 5 : 6)), mijn = n; bord.toon(st); c.innerHTML = `${stappen(vragen.length, n)}<div class="zeg"><span class="zet">Kijk goed</span>De opening wordt gespeeld.</div>`;
+    for (let k = 0; k < tot; k++) { await wacht(620); if (beurt !== b0 || mijn !== n) return; bord.speel(st.vanSan(l.z[k].san)); } await wacht(300); if (beurt !== b0) return;
+    const keus = schud([l.o, ...schud(OPENINGEN.filter(o => o !== l.o)).slice(0, 3)]); c.innerHTML = `${stappen(vragen.length, n)}<h2>In welk land ben je?</h2><div class="opties" style="grid-template-columns:1fr">${keus.map(o => `<button class="optie" data-o="${o.id}">${icoon(o.id)}<span>${o.land}<br><span class="stil-tekst">${o.naam}</span></span></button>`).join('')}</div><div id="fb"></div><div class="duw rij"></div>`;
+    $$('.optie', c).forEach(b => b.onclick = () => { if ($('.ja', c)) return; const ok = b.dataset.o === l.o.id; b.classList.add(ok ? 'ja' : 'nee'); $(`[data-o=${l.o.id}]`, c).classList.add('ja'); if (ok) punten++; klank(ok ? 'goed' : 'mis'); $('#fb').innerHTML = `<p class="${ok ? 'goed' : 'let zacht'}">${l.o.naam}. ${l.o.wat}</p>`; $('.duw', c).innerHTML = '<button class="knop" id="v">Volgende</button>'; $('#v').onclick = () => { n++; volgende(); }; });
+  }
+  volgende();
+}
+
+/* ---------- met twee aan het echte bord ---------- */
+const OPDRACHTEN = ['Rokeer voor je 12de zet.', 'Zet een paard op d4, e4, d5 of e5.', 'Sla een stuk met een pion.', 'Geef schaak met een loper.', 'Zet een toren op een lijn zonder eigen pionnen.', 'Win de dame van de ander, met of zonder ruil.', 'Val met één stuk twee stukken tegelijk aan.', 'Zet je twee torens op dezelfde lijn of rij.', 'Geef schaak met een paard.', 'Laat een pion de zesde rij bereiken (of de derde, als je zwart hebt).', 'Speel tien zetten lang zonder een stuk te verliezen. Pionnen tellen niet mee.', 'Geef schaak op twee zetten na elkaar.'];
+function duelKies(vast) {
+  let o = vast || null, wit = 0; const sp = D.spelers.length > 1 ? [ik, ...D.spelers.filter(s => s !== ik)] : [ik, { naam: 'Gast', stuk: 1, kleur: '#d9e2e6', gast: 1 }]; let ander = 1;
+  const terug = vast ? () => land(vast) : thuis;
+  const teken = () => { const twee = [sp[0], sp[ander]]; const y = window.scrollY; scherm(`<div class="pagina">${balk('Met twee aan het echte bord')}<main class="blad"><p>Zet jullie schaakbord klaar en leg de tablet ernaast. Eerst spelen jullie de opening uit jullie hoofd, met punten. Daarna spelen jullie de partij uit, elk met een geheime opdracht.</p>
+    ${sp.length > 2 ? `<div class="blok"><h2>Tegen wie speel je?</h2><div class="opties">${sp.slice(1).map((s, i) => `<button class="optie" aria-pressed="${ander === i + 1}" data-t="${i + 1}">${pion(s)}${esc(s.naam)}</button>`).join('')}</div></div>` : ''}
+    <div class="blok"><h2>Wie speelt wit?</h2><div class="opties">${twee.map((s, i) => `<button class="optie" aria-pressed="${wit === i}" data-w="${i}">${pion(s)}${esc(s.naam)}</button>`).join('')}</div></div>
+    <div class="blok"><h2>Welke opening?</h2><div class="opties"><button class="optie" aria-pressed="${!o}" data-o=""><span style="width:30px;flex:none">${STUK(2)}</span>Verrassing</button>${OPENINGEN.map(x => `<button class="optie" aria-pressed="${o === x}" data-o="${x.id}">${icoon(x.id)}${x.naam}</button>`).join('')}</div></div>
+    <div class="blok"><button class="knop" id="s">Start</button></div></main></div>`, terug); window.scrollTo(0, y);
+    $$('[data-t]').forEach(b => b.onclick = () => { ander = +b.dataset.t; teken(); }); $$('[data-w]').forEach(b => b.onclick = () => { wit = +b.dataset.w; teken(); }); $$('[data-o]').forEach(b => b.onclick = () => { o = OPENINGEN.find(x => x.id === b.dataset.o) || null; teken(); });
+    $('#s').onclick = () => { const op = o || een(OPENINGEN); duel(een(eerlijk(op)), wit ? [twee[1], twee[0]] : twee, terug); }; };
+  teken();
+}
+function duel(l, sp, terug) { /* sp[0] = wit */
+  spelScherm(`${l.o.naam}: ${l.naam}`, terug); const c = $('#coach'), st = new Stand(), bord = new Bord($('#bord'), { onder: 1 }), punt = [0, 0], opd = schud(OPDRACHTEN).slice(0, 2), quiz = [0, 0]; bord.toon(st); let i = 0;
+  const stand = nu => `<div class="punten">${sp.map((s, k) => `<div class="${k === nu ? 'nu' : ''}">${pion(s)}<span>${esc(s.naam)}<br><span class="stil-tekst">${k ? 'zwart' : 'wit'}</span></span><b>${punt[k]}</b></div>`).join('')}</div>`;
+  function zet() {
+    if (i >= l.z.length) return opdrachten(); const k = i % 2, x = l.z[i], m = st.vanSan(x.san);
+    c.innerHTML = `${stand(k)}<div class="zeg"><span class="zet">${esc(sp[k].naam)} is aan zet</span>Weet je de zet? Doe hem op het echte bord. Kijk daarna samen of hij klopt.</div><div class="duw rij"><button class="knop" id="k">Toon de zet</button></div>`;
+    zeg(`${sp[k].naam} is aan zet.`);
+    $('#k').onclick = () => { const t = zetTekst(st, m), sprk = st.spreek(m); bord.speel(m); c.innerHTML = `${stand(k)}<div class="zeg"><span class="zet">${t}</span>${x.uit}</div><p>Had ${esc(sp[k].naam)} de juiste zet?</p><div class="duw rij"><button class="knop groen" id="j">Ja, 1 punt</button><button class="knop stil" id="n">Nee, verbeter het bord</button></div>`; zeg(sprk + '. ' + x.uit);
+      $('#j').onclick = () => { punt[k]++; quiz[k]++; klank('goed'); i++; zet(); }; $('#n').onclick = () => { i++; zet(); }; };
+  }
+  function opdrachten() {
+    if (st.einde()) return na(true); let gezien = [0, 0];
+    c.innerHTML = `${stand(-1)}<h2>Nu spelen jullie zelf verder</h2><p>${kleurNaam(st.z) === 'wit' ? 'Wit' : 'Zwart'} is aan zet. Elk heeft een geheime opdracht, goed voor 2 punten. Wie wint, krijgt 3 punten.</p>${sp.map((s, k) => `<button class="opdracht" data-k="${k}">Geheim voor ${esc(s.naam)}.<br>Houd je vinger hier om te kijken.</button>`).join('')}<div class="duw rij"><button class="knop" id="u">De partij is gedaan</button></div>`;
+    zeg('Nu spelen jullie zelf verder.');
+    $$('.opdracht', c).forEach(b => { const k = +b.dataset.k, dicht = b.innerHTML; const open = e => { e.preventDefault(); b.classList.add('open'); b.textContent = opd[k]; }, toe = () => { b.classList.remove('open'); b.innerHTML = dicht; }; b.onpointerdown = open; b.onpointerup = b.onpointerleave = b.onpointercancel = toe; b.oncontextmenu = e => e.preventDefault(); b.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') open(e); }; b.onkeyup = b.onblur = toe; });
+    $('#u').onclick = () => na(false);
+  }
+  function na(mat) {
+    let w = mat ? (st.z > 0 ? 1 : 0) : null; const vol = [false, false];
+    const teken = () => { c.innerHTML = `${stand(-1)}<h2>Wie won de partij?</h2><div class="opties" style="flex:none">${sp.map((s, k) => `<button class="optie" data-w="${k}" aria-pressed="${w === k}">${pion(s)}${esc(s.naam)}</button>`).join('')}<button class="optie" data-w="2" aria-pressed="${w === 2}">Gelijkspel</button></div>${mat ? '' : `<h3>Opdracht gelukt?</h3><div class="opties" style="grid-template-columns:1fr">${sp.map((s, k) => `<button class="optie" data-g="${k}" aria-pressed="${vol[k]}"><span>${esc(s.naam)}: ${opd[k]}<br><span class="stil-tekst">${vol[k] ? 'Gelukt, 2 punten' : 'Tik als het gelukt is'}</span></span></button>`).join('')}</div>`}<div class="duw rij"><button class="knop" id="t" ${w === null ? 'disabled' : ''}>Tel de punten</button></div>`;
+      $$('[data-w]', c).forEach(b => b.onclick = () => { w = +b.dataset.w; teken(); }); $$('[data-g]', c).forEach(b => b.onclick = () => { vol[b.dataset.g] = !vol[b.dataset.g]; teken(); });
+      $('#t').onclick = () => { if (w === 2) { punt[0]++; punt[1]++; } else punt[w] += 3; vol.forEach((v, k) => { if (v) punt[k] += 2; }); D.log.unshift({ d: Date.now(), o: l.o.id, s: sp.map(s => s.naam), p: punt.slice(), w }); D.log = D.log.slice(0, 60); bewaar(); slot(); }; }; teken();
+  }
+  function slot() { const g = punt[0] === punt[1] ? null : punt[0] > punt[1] ? 0 : 1; klank('feest'); c.innerHTML = `${stand(g ?? -1)}<h2>${g === null ? 'Evenveel punten!' : `${esc(sp[g].naam)} heeft de meeste punten!`}</h2><p>${l.slot && !st.einde() ? 'Geef elkaar een hand. Wat was de spannendste zet?' : 'Geef elkaar een hand.'}</p><p>Wissel nu eens van kleur.</p><div class="duw rij"><button class="knop" id="a">Nog eens, andere kleur</button><button class="knop stil" id="b">Naar de kaart</button></div>`; $('#a').onclick = () => duel(l, [sp[1], sp[0]], terug); $('#b').onclick = thuis; }
+  c.innerHTML = `${stand(-1)}<h2>Zet alle stukken klaar</h2><p>${esc(sp[0].naam)} speelt wit, ${esc(sp[1].naam)} speelt zwart. Om de beurt spelen jullie een zet van deze opening:</p><p class="weetje"><b>${l.o.naam}</b><br>${l.o.wat}</p><p>Voor elke zet die je zelf weet, krijg je een punt.</p><div class="duw rij"><button class="knop" id="k">Het bord staat klaar</button></div>`; $('#k').onclick = zet;
+}
+
+/* ---------- paspoort ---------- */
+function paspoort() {
+  const log = D.log.filter(x => x.s.includes(ik.naam)).slice(0, 12);
+  scherm(`<div class="pagina">${balk('Paspoort van ' + esc(ik.naam))}<main class="blad"><div class="pas">${OPENINGEN.map(o => `<figure><span class="stempel ${o.kant} ${heeftStempel(o) ? '' : 'leeg'}">${icoon(o.id)}</span><figcaption><b>${o.land}</b><br><span class="stil-tekst">${heeftStempel(o) ? 'Stempel verdiend' : `${o.lijnen.filter(l => kent(l)).length} van 3 lijnen`}</span></figcaption></figure>`).join('')}</div>
+    <div class="blok"><h2>Partijen op het echte bord</h2>${log.length ? `<table class="logboek">${log.map(x => { const o = OPENINGEN.find(y => y.id === x.o); return `<tr><td>${new Date(x.d).toLocaleDateString('nl-BE', { day: 'numeric', month: 'long' })}</td><td>${o ? o.naam : ''}</td><td>${esc(x.s[0])} <b>${x.p[0]}</b> - <b>${x.p[1]}</b> ${esc(x.s[1])}</td></tr>`; }).join('')}</table>` : '<p>Nog geen partijen. Neem jullie schaakbord en kies "Met twee aan het echte bord".</p>'}</div></main></div>`, thuis);
+}
+window.__sr = { eerlijk, D, LIJNEN, zet: s => { ik = s; }, thuis, les, land, duel, compStart, waaromNiet, herken };
+start();
+})();
+
+</script></body></html>
