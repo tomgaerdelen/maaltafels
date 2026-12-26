@@ -107,6 +107,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--inkt);outline-o
 .coach>.sterren{align-self:center}.coach .sterren svg{width:46px;height:46px}
 .bolletjes{display:flex;gap:9px;justify-content:center}.bolletjes i{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #5aa9cd}.bolletjes .af{background:#2e9e4f;border-color:#2e9e4f}.bolletjes .nu{background:var(--zon);border-color:var(--inkt)}
 .ronde{font-family:var(--hand);font-size:25px;text-align:center}.ronde b{font-weight:400;background:var(--inkt);color:#fff;border-radius:14px;padding:3px 14px 5px;margin-right:6px}.ronde .dier{font-size:36px;vertical-align:-6px}
+.buit{display:grid;gap:6px;background:#fff;border-radius:18px;padding:8px 16px}.buit div{display:flex;align-items:center;gap:12px;min-height:34px}.buit b{font:400 22px/1.1 var(--hand);flex:none;min-width:6.200em}.buitstukken{display:flex;flex-wrap:wrap;gap:2px 0}.buitstukken .stuk{width:29px;height:35px}.buit small{color:var(--stil);font-size:17px}
 .mini{width:40px;height:46px;flex:none;display:block}.mini.groot{width:88px;height:100px}
 .zet{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;font-family:var(--hand);font-size:36px;line-height:1.1;background:var(--zon);border-radius:22px;padding:12px 16px 14px}
 .zet .mini{width:54px;height:62px}.zet .adr{font-size:44px}
@@ -134,7 +135,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--inkt);outline-o
  .menu{grid-template-columns:1fr 1fr}.dieren{grid-template-columns:1fr 1fr}
 }
 @media (max-height:700px) and (orientation:landscape){.coach{gap:10px}.wolk{font-size:23px;padding:10px 16px 12px}.coach .hop{width:76px}.knop{min-height:56px;font-size:25px;padding:8px 20px 10px}.knop.stil{min-height:50px;font-size:21px}.zet{padding:6px 12px 8px;font-size:29px}.zet .adr{font-size:34px}.zet .mini{width:42px;height:48px}.grootadres{font-size:62px}.coach .beloning .sterren svg{width:50px;height:50px}.sticker{width:84px;height:84px;font-size:42px}.sticker .stuk{width:46px;height:50px}.geheim{min-height:96px}}
-@media (max-width:640px){.welkom{flex-wrap:wrap;justify-content:center;gap:12px}.welkom .hop{width:80px}.knop.reus{width:100%;font-size:32px;min-height:66px}.wolk{font-size:22px;padding:10px 14px}.coach .hop{width:66px}.hopvak{gap:16px}.schijf{width:74px;height:74px;font-size:40px}.schijf .stuk{width:44px;height:48px}.tek{font-size:34px}.halte>b{font-size:18px}.speler span:last-child{display:none}.speler{padding:5px}.balk{padding:0 10px}.balk h1{font-size:26px}.bord{--rand:34px;--maat:min(calc(100vw - 66px),50dvh);padding:6px 6px 0 0}.letters span,.cijfers span{font-size:22px;margin:2px}.tafel{padding:0 10px 10px}.menu button{font-size:19px}.zet{font-size:26px}.zet .adr{font-size:30px}.knop{font-size:24px;min-height:56px;padding:9px 18px}.grootadres,.coach>.grootadres{font-size:60px}.coach{gap:10px}}
+@media (max-width:640px){.spel{grid-template-rows:64px minmax(0,1fr)}.spel .balk{height:64px}.ander{padding:5px 14px;font-size:18px}.ander .mini{width:28px;height:33px}.coach .knop.stil{font-size:21px;min-height:50px;padding:6px 14px 8px}.buit{padding:5px 12px;gap:2px}.buit div{gap:8px;min-height:28px}.buit b{font-size:18px}.buitstukken .stuk{width:20px;height:25px}.buit small{font-size:15px}.welkom{flex-wrap:wrap;justify-content:center;gap:12px}.welkom .hop{width:80px}.knop.reus{width:100%;font-size:32px;min-height:66px}.wolk{font-size:22px;padding:10px 14px}.coach .hop{width:66px}.hopvak{gap:16px}.schijf{width:74px;height:74px;font-size:40px}.schijf .stuk{width:44px;height:48px}.tek{font-size:34px}.halte>b{font-size:18px}.speler span:last-child{display:none}.speler{padding:5px}.balk{padding:0 10px}.balk h1{font-size:26px}.bord{--rand:34px;--maat:min(calc(100vw - 66px),50dvh);padding:6px 6px 0 0}.letters span,.cijfers span{font-size:22px;margin:2px}.tafel{padding:0 10px 10px}.menu button{font-size:19px}.zet{font-size:26px}.zet .adr{font-size:30px}.knop{font-size:24px;min-height:56px;padding:9px 18px}.grootadres,.coach>.grootadres{font-size:60px}.coach{gap:10px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
 </style></head><body><div id="app"></div><script>
 /* Schaakmotor: regels, notatie en computertegenstander. Eigen code, geen bibliotheken.
@@ -757,12 +758,15 @@ function compKies() {
   $$('[data-c]').forEach(b => b.onclick = () => { kant = +b.dataset.c; $$('[data-c]').forEach(x => x.setAttribute('aria-pressed', x === b)); }); $$('[data-d]').forEach(b => b.onclick = () => { ik.dier = +b.dataset.d; bewaar(); compStart({ niveau: ik.dier, kant }); });
 }
 function compStart({ niveau, kant, van }) {
-  const [emo, dier] = DIEREN[niveau], b0 = spelScherm(`Tegen ${dier}`, compKies), st = van ? eindstand(van) : new Stand(), bord = new Bord($('#bord'), { onder: kant, opZet: (m, g) => doe(m, g) }); let n = 0, geteld = false, laatste = null; bord.toon(st);
+  const [emo, dier] = DIEREN[niveau], b0 = spelScherm(`${emo} Tegen ${dier}`, compKies), st = van ? eindstand(van) : new Stand(), bord = new Bord($('#bord'), { onder: kant, opZet: (m, g) => doe(m, g) }); let n = 0, geteld = false, laatste = null; bord.toon(st);
+  /* buit: per zet het geslagen stuk (met kleur) of 0, zodat terugnemen ook klopt */
+  const buit = []; if (van) { const s = new Stand(); for (const x of van.z) { const m = s.vanSan(x.san); buit.push(-s.z * m.s); s.speel(m); } }
+  const rijBuit = (wie, z) => { const l = buit.filter(p => p * z > 0).sort((a, b) => Math.abs(b) - Math.abs(a)); return `<div><b>${wie}</b><span class="buitstukken" aria-label="${l.map(p => NLWOORD[Math.abs(p)]).join(', ') || 'nog niets'}">${l.map(p => STUK(p)).join('') || '<small>nog niets</small>'}</span></div>`; };
   /* stukken die de ander zomaar kan pakken */
   const gevaar = () => { const l = []; for (let s = 0; s < 120; s++) if (!(s & 136) && st.b[s] * kant > 1 && st.b[s] * kant < 6 && st.aangevallen(s, -kant) && !st.aangevallen(s, kant)) l.push(s); return l; };
-  const doe = (m, g) => { const z = st.z; bord.speel(m, g); n++; laatste = z === kant ? null : [m, z]; teken(); };
+  const doe = (m, g) => { const z = st.z; buit.push(-z * m.s); bord.speel(m, g); n++; laatste = z === kant ? null : [m, z]; teken(); };
   function teken(tip) {
-    if (beurt !== b0) return; const e = st.einde(), mijn = st.z === kant; bord.mag = !e && mijn; const boven = `<div class="ronde"><span class="dier">${emo}</span> <b>${dier}</b></div>`, midden = laatste ? `<div class="ander"><span class="mini">${STUK(laatste[0].p * laatste[1])}</span><span>${zetWoord(laatste[0])} ${adr(vn(laatste[0].n))}</span></div>` : '';
+    if (beurt !== b0) return; const e = st.einde(), mijn = st.z === kant; bord.mag = !e && mijn; const boven = `<div class="buit">${rijBuit('Jij pakte', -kant)}${rijBuit(dier + ' pakte', kant)}</div>`, midden = laatste ? `<div class="ander"><span class="mini">${STUK(laatste[0].p * laatste[1])}</span><span>${zetWoord(laatste[0])} ${adr(vn(laatste[0].n))}</span></div>` : '';
     const terug = ['tr', 'Zet terugnemen', 'stil'], kanTerug = n >= (mijn ? 2 : 1);
     if (e) { const win = e === 'mat' && !mijn; if (!geteld) { geteld = true; klank(win ? 'feest' : 'goed'); if (win) { confetti(); ik.dierwin = ik.dierwin || {}; ik.dierwin[niveau] = (ik.dierwin[niveau] || 0) + 1; bewaar(); } }
       hop(win ? 'Schaakmat! Jij wint!' : e === 'mat' ? `Schaakmat. ${dier} wint deze keer. Neem je zet terug of probeer opnieuw!` : 'Gelijkspel! Niemand wint.', { mood: win ? 'feest' : 'blij', boven, midden, knoppen: [['nw', 'Nog een keer'], ...(kanTerug ? [terug] : [])] }); }
@@ -771,7 +775,7 @@ function compStart({ niveau, kant, van }) {
       const t = tip || (st.schaak() ? 'Schaak! Breng je koning in veiligheid.' : g.length ? `Pas op! Je ${NLWOORD[Math.abs(st.b[w])]} op ${vn(w)} kan geslagen worden.` : n || van ? 'Jij bent aan de beurt.' : 'Jij begint! Denk aan de gouden regels.');
       hop(t, { mood: g.length ? 'denkt' : 'blij', boven, midden, knoppen: [['tip', 'Geef een tip', 'stil'], ...(kanTerug ? [terug] : [])], stil: !tip && t === 'Jij bent aan de beurt.' }); }
     druk('nw', () => compStart({ niveau, kant, van })); druk('tip', () => { const m = denk(st, { diepte: 4, ms: 600 })[0].m; bord.wis(); bord.tekenPijl(m); teken(`Je kan je ${NLWOORD[m.p]} naar ${vn(m.n)} spelen.`); });
-    druk('tr', () => { for (let i = st.z === kant ? 2 : 1; i--;) { st.neemTerug(); n--; } laatste = null; geteld = false; bord.toon(st); teken(); });
+    druk('tr', () => { for (let i = st.z === kant ? 2 : 1; i--;) { st.neemTerug(); buit.pop(); n--; } laatste = null; geteld = false; bord.toon(st); teken(); });
   }
   teken();
 }
