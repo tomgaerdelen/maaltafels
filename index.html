@@ -245,7 +245,7 @@ function toonWacht() {
     try {
       const d = await db('mt_staat', { p_id: duel.id });
       if (r !== ronde) return;
-      if (d && d.start) { zetDuel(d); return startSpel(); }
+      if (d && d.meegedaan) { zetDuel(d); piep([660, 880]); return toonGereed(); }
     } catch (e) { }
     setTimeout(kijk, 700);
   };
@@ -262,8 +262,44 @@ async function doeMee() {
     const d = await db('mt_meedoen', { p_code: code, p_wie: wie });
     if (r !== ronde) return;
     if (!d) return meld('Die code klopt niet (of hoort bij jezelf).');
-    zetDuel(d); startSpel();
+    zetDuel(d); toonGereed();
   } catch (e) { meld('Dat lukte niet. Is er internet?'); }
+}
+
+/* ---------- allebei klaar? ---------- */
+function toonGereed() {
+  const r = ++ronde;
+  toon('gereed', `<h1>${wie} tegen ${ander()}</h1>
+    <p class="klein">${duel.n} oefeningen · ${voorTekst()}</p>
+    <h2 id="hij"></h2>
+    <button class="hoofd" id="klaarknop">✋ Ik ben klaar</button>
+    <p class="melding" id="melding"></p>
+    <button class="link" id="terug">Stoppen</button>`);
+  const teken = () => {
+    document.getElementById('hij').textContent = duel['gereed_' + kort(ander())] ? `${ander()} is klaar! ✅` : `${ander()} is nog niet klaar ⏳`;
+    const b = document.getElementById('klaarknop');
+    b.disabled = duel['gereed_' + kort(wie)];
+    b.textContent = b.disabled ? `✅ Klaar! Wachten op ${ander()}…` : '✋ Ik ben klaar';
+  };
+  const verwerk = d => {
+    if (r !== ronde || !d) return;
+    zetDuel(d);
+    if (d.start) return startSpel();
+    teken();
+  };
+  klik('klaarknop', async e => {
+    e.target.disabled = true;
+    piep([440], .05);
+    try { verwerk(await db('mt_gereed', { p_id: duel.id, p_wie: wie, p_ja: true })); }
+    catch (x) { e.target.disabled = false; document.getElementById('melding').textContent = 'Dat lukte niet. Probeer nog eens.'; }
+  });
+  klik('terug', () => { db('mt_gereed', { p_id: duel.id, p_wie: wie, p_ja: false }).catch(() => { }); toonStart(); });
+  const kijk = async () => {
+    if (r !== ronde) return;
+    try { verwerk(await db('mt_staat', { p_id: duel.id })); } catch (e) { }
+    if (r === ronde) setTimeout(kijk, 700);
+  };
+  teken(); kijk();
 }
 
 /* ---------- spelen ---------- */
