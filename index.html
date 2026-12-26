@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="robots" content="noindex">
+<title>Maaltafelduel</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--aina1:#db2777;--aina2:#f59e0b;--finn1:#15803d;--finn2:#0ea5e9;--k1:#4f46e5;--k2:#0ea5e9;--inkt:#1f2937;--grijs:#6b7280;--lijn:#e5e7eb}
+body{min-height:100vh;min-height:100dvh;font-family:system-ui,"Segoe UI",sans-serif;color:var(--inkt);background:linear-gradient(135deg,var(--k1),var(--k2));background-attachment:fixed;display:flex;justify-content:center;align-items:flex-start;padding:14px}
+body.aina{--k1:var(--aina1);--k2:var(--aina2)}
+body.finn{--k1:var(--finn1);--k2:var(--finn2)}
+main{width:100%;max-width:460px;background:#fff;border-radius:24px;padding:22px 18px;box-shadow:0 20px 50px rgba(0,0,0,.25);text-align:center}
+h1{font-size:27px;margin-bottom:4px}
+h2{font-size:17px;margin:22px 0 8px}
+.klein{color:var(--grijs);font-size:14px}
+button{font:inherit;cursor:pointer;border:2px solid var(--lijn);background:#fff;border-radius:14px;padding:12px 14px;font-weight:700;color:var(--inkt);touch-action:manipulation}
+button.hoofd{width:100%;border:0;color:#fff;background:linear-gradient(135deg,var(--k1),var(--k2));font-size:20px;padding:16px;margin-top:12px}
+button.aan{border-color:var(--k1);background:var(--k1);color:#fff}
+button.link{border:0;background:none;color:var(--grijs);text-decoration:underline;font-weight:400;font-size:14px;margin-top:10px}
+button:disabled{opacity:.45;cursor:default}
+.rij{display:flex;gap:8px;justify-content:center}
+.rij>button{flex:1}
+.stand{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 4px}
+.speler{flex:1;border-radius:18px;padding:12px 6px;color:#fff}
+.speler.A{background:linear-gradient(135deg,var(--aina1),var(--aina2))}
+.speler.F{background:linear-gradient(135deg,var(--finn1),var(--finn2))}
+.speler b{display:block;font-size:44px;line-height:1.1}
+.speler span{font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:7px 3px;border-bottom:1px solid var(--lijn)}
+th{color:var(--grijs);font-weight:600;font-size:12px}
+td.win{font-weight:800}
+input.code{width:100%;font-size:34px;letter-spacing:10px;text-align:center;padding:8px;border:2px solid var(--lijn);border-radius:14px}
+.groot{font-size:60px;font-weight:800;letter-spacing:8px;color:var(--k1)}
+.tel{font-size:110px;font-weight:800;color:var(--k1);padding:30px 0}
+.stappen{display:flex;gap:10px;align-items:center;justify-content:center}
+.stappen button{width:64px;font-size:28px;padding:6px}
+.stappen output{min-width:110px;font-size:24px;font-weight:800}
+.baan{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px;font-weight:700}
+.baan span:first-child{width:36px;text-align:left}
+.balk{flex:1;height:12px;background:var(--lijn);border-radius:9px;overflow:hidden}
+.balk i{display:block;height:100%;transition:width .3s}
+.opgave{font-size:48px;font-weight:800;margin:14px 0 8px;min-height:62px}
+.vak{font-size:40px;font-weight:800;border:3px solid var(--lijn);border-radius:14px;height:66px;line-height:60px;width:150px;margin:0 auto}
+.vak.juist{border-color:#16a34a;background:#dcfce7}
+.vak.fout{border-color:#dc2626;background:#fee2e2}
+.melding{min-height:24px;font-weight:700;margin:6px 0;color:#dc2626}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pad button{font-size:28px;padding:13px 0;background:#f9fafb}
+.pad button.ok{background:#16a34a;border-color:#16a34a;color:#fff}
+.fouten{text-align:left;margin-top:8px}
+.fouten li{list-style:none;padding:6px 10px;border-radius:10px;background:#fee2e2;margin-top:5px;font-weight:700}
+.fouten li small{font-weight:400;color:var(--grijs)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+'use strict';
+const URL_DB = 'https://ooqzkwjaspwqgmfjpgmc.supabase.co';
+const SLEUTEL = 'sb_publishable_V9wZCZB4qu9Dz7qAOJdH-g_sPgiL1SZ';
+const NAMEN = ['Aina', 'Finn'];
+const app = document.getElementById('app');
+
+let wie = null;
+let scherm = '';
+let duel = null;      // rij uit de database
+let spel = null;      // toestand van mijn eigen spel
+let klok = 0;         // verschil server - toestel (ms)
+let ronde = 0;        // verhoogt bij elk nieuw scherm; oude timers stoppen dan
+
+const ander = () => wie === 'Aina' ? 'Finn' : 'Aina';
+const kort = n => n.toLowerCase();
+const getal = x => String(x).replace('.', ',');
+const sec = ms => getal((ms / 1000).toFixed(1)) + ' s';
+function bewaar(k, v) { try { localStorage.setItem('mt.' + k, JSON.stringify(v)); } catch (e) { } }
+function lees(k, std) { try { const v = JSON.parse(localStorage.getItem('mt.' + k)); return v === null ? std : v; } catch (e) { return std; } }
+
+async function db(naam, args) {
+  const res = await fetch(`${URL_DB}/rest/v1/rpc/${naam}`, {
+    method: 'POST', headers: { apikey: SLEUTEL, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {})
+  });
+  if (!res.ok) throw new Error(res.status);
+  const t = await res.text();
+  return t ? JSON.parse(t) : null;
+}
+function zetDuel(d) { duel = d; klok = Date.parse(d.nu) - Date.now(); }
+
+/* ---------- geluid ---------- */
+let audio = null;
+function piep(freqs, duur = .12) {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+    freqs.forEach((f, i) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * duur;
+      o.frequency.value = f; g.gain.setValueAtTime(.15, t); g.gain.exponentialRampToValueAtTime(.001, t + duur);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + duur);
+    });
+  } catch (e) { }
+}
+
+/* ---------- vragen: zelfde zaad = zelfde oefeningen voor allebei ---------- */
+function random(zaad) {
+  return () => { zaad = (zaad + 0x6D2B79F5) | 0; let t = Math.imul(zaad ^ (zaad >>> 15), 1 | zaad); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function maakVragen(zaad, n) {
+  const r = random(zaad);
+  const tot = () => 1 + Math.floor(r() * 10);
+  const delen = Array.from({ length: n }, (_, i) => i % 2 === 1);
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [delen[i], delen[j]] = [delen[j], delen[i]]; }
+  const gehad = new Set(), lijst = [];
+  for (const d of delen) {
+    let a, b, sleutel;
+    do {
+      a = tot(); b = tot(); sleutel = `${d}${Math.min(a, b)}-${Math.max(a, b)}`;
+      // x1 en x10 zijn heel makkelijk: meestal opnieuw trekken
+    } while (gehad.has(sleutel) || ((a === 1 || b === 1 || a === 10 || b === 10) && r() < .7));
+    gehad.add(sleutel);
+    lijst.push(d ? { tekst: `${a * b} : ${a}`, antw: b } : { tekst: `${a} × ${b}`, antw: a * b });
+  }
+  return lijst;
+}
+
+/* ---------- schermen ---------- */
+function toon(naam, html) {
+  scherm = naam;
+  app.innerHTML = html;
+  document.body.className = wie ? kort(wie) : '';
+  window.scrollTo(0, 0);
+}
+const klik = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
+
+function toonWie() {
+  ronde++;
+  toon('wie', `<h1>✖️ Maaltafelduel ➗</h1><p class="klein">Wie ben jij?</p>
+    <button class="hoofd" id="isA" style="background:linear-gradient(135deg,var(--aina1),var(--aina2))">Ik ben Aina</button>
+    <button class="hoofd" id="isF" style="background:linear-gradient(135deg,var(--finn1),var(--finn2))">Ik ben Finn</button>`);
+  klik('isA', () => kies('Aina'));
+  klik('isF', () => kies('Finn'));
+}
+function kies(n) { wie = n; bewaar('wie', n); toonStart(); }
+
+function toonStart(melding) {
+  ronde++; duel = null; spel = null;
+  toon('start', `<h1>Hoi ${wie}! 👋</h1>
+    <div id="score"><p class="klein">Scorebord laden…</p></div>
+    <button class="hoofd" id="nieuw">⚔️ Daag ${ander()} uit</button>
+    <h2>Heb je een code gekregen?</h2>
+    <input class="code" id="code" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off">
+    <button class="hoofd" id="mee">Doe mee</button>
+    <p class="melding" id="melding">${melding || ''}</p>
+    <div id="historiek"></div>
+    <button class="link" id="wissel">Ik ben niet ${wie}</button>`);
+  klik('nieuw', toonNieuw);
+  klik('mee', doeMee);
+  klik('wissel', toonWie);
+  document.getElementById('code').onkeydown = e => { if (e.key === 'Enter') doeMee(); };
+  laadScore(ronde);
+}
+
+function winnaar(d) {
+  const a = d.res_aina, f = d.res_finn;
+  if (a.juist !== f.juist) return a.juist > f.juist ? 'Aina' : 'Finn';
+  // wie voorsprong kreeg, is zoveel vroeger vertrokken: de ander krijgt die tijd erbij
+  const later = n => d.voor_wie && d.voor_wie !== n ? d.voorsprong * 1000 : 0;
+  const verschil = (a.ms + later('Aina')) - (f.ms + later('Finn'));
+  if (Math.abs(verschil) < 50) return null;
+  return verschil < 0 ? 'Aina' : 'Finn';
+}
+
+async function laadScore(r) {
+  let lijst;
+  try { lijst = await db('mt_score'); } catch (e) { lijst = null; }
+  if (r !== ronde || scherm !== 'start') return;
+  const vak = document.getElementById('score');
+  if (!lijst) { vak.innerHTML = '<p class="melding">Geen verbinding met het scorebord.</p>'; return; }
+  const winst = { Aina: 0, Finn: 0 }; let gelijk = 0;
+  lijst.forEach(d => { const w = winnaar(d); if (w) winst[w]++; else gelijk++; });
+  vak.innerHTML = `<div class="stand">
+      <div class="speler A"><span>Aina</span><b>${winst.Aina}</b></div>
+      <div class="speler F"><span>Finn</span><b>${winst.Finn}</b></div>
+    </div><p class="klein">${lijst.length} duel${lijst.length === 1 ? '' : 's'} gespeeld${gelijk ? ` · ${gelijk} gelijk` : ''}</p>`;
+  if (!lijst.length) return;
+  document.getElementById('historiek').innerHTML = `<h2>Laatste duels</h2><table>
+    <tr><th>Wanneer</th><th>Aina</th><th>Finn</th><th>Winnaar</th></tr>` +
+    lijst.slice(0, 10).map(d => {
+      const w = winnaar(d), t = new Date(d.klaar);
+      const cel = n => `<td class="${w === n ? 'win' : ''}">${d['res_' + kort(n)].juist}/${d.n}<br><span class="klein">${sec(d['res_' + kort(n)].ms)}</span></td>`;
+      return `<tr><td>${t.getDate()}/${t.getMonth() + 1}<br><span class="klein">${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}</span></td>
+        ${cel('Aina')}${cel('Finn')}<td>${w || 'gelijk'}${d.voorsprong > 0 ? `<br><span class="klein">${d.voor_wie} +${getal(+d.voorsprong)} s</span>` : ''}</td></tr>`;
+    }).join('') + '</table>';
+}
+
+function toonNieuw() {
+  ronde++;
+  let n = lees('n', 10), voor = lees('voor', null), v = lees('voorsprong', 0);
+  toon('nieuw', `<h1>Nieuw duel</h1><p class="klein">Tafels van 1 tot 10, met × en :</p>
+    <h2>Hoeveel oefeningen?</h2>
+    <div class="rij"><button data-n="5">5</button><button data-n="10">10</button></div>
+    <h2>Wie krijgt voorsprong?</h2>
+    <div class="rij"><button data-v="">Niemand</button><button data-v="Aina">Aina</button><button data-v="Finn">Finn</button></div>
+    <div id="hoeveel"><h2>Hoeveel voorsprong?</h2>
+      <div class="stappen"><button id="min">−</button><output id="vs"></output><button id="plus">+</button></div></div>
+    <button class="hoofd" id="maak">Maak de code</button>
+    <p class="melding" id="melding"></p>
+    <button class="link" id="terug">Terug</button>`);
+  const teken = () => {
+    app.querySelectorAll('[data-n]').forEach(b => b.classList.toggle('aan', +b.dataset.n === n));
+    app.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('aan', (b.dataset.v || null) === voor));
+    document.getElementById('hoeveel').hidden = !voor;
+    document.getElementById('vs').textContent = getal(v) + ' s';
+  };
+  app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { n = +b.dataset.n; teken(); });
+  app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { voor = b.dataset.v || null; if (voor && !v) v = 2; teken(); });
+  klik('min', () => { v = Math.max(.5, v - .5); teken(); });
+  klik('plus', () => { v = Math.min(30, v + .5); teken(); });
+  klik('terug', () => toonStart());
+  klik('maak', async e => {
+    e.target.disabled = true;
+    bewaar('n', n); bewaar('voor', voor); bewaar('voorsprong', v);
+    piep([440], .05);
+    try {
+      zetDuel(await db('mt_nieuw', { p_wie: wie, p_n: n, p_voor: voor, p_voorsprong: voor ? v : 0 }));
+      toonWacht();
+    } catch (x) { e.target.disabled = false; document.getElementById('melding').textContent = 'Dat lukte niet. Is er internet?'; }
+  });
+  teken();
+}
+
+const voorTekst = () => duel.voorsprong > 0 ? `${duel.voor_wie} krijgt ${getal(+duel.voorsprong)} s voorsprong` : 'Geen voorsprong';
+
+function toonWacht() {
+  const r = ++ronde;
+  toon('wacht', `<h1>Geef deze code aan ${ander()}</h1>
+    <div class="groot">${duel.code}</div>
+    <p class="klein">${duel.n} oefeningen · ${voorTekst()}</p>
+    <h2>Wachten op ${ander()}… ⏳</h2>
+    <button class="link" id="terug">Stoppen</button>`);
+  klik('terug', () => toonStart());
+  const kijk = async () => {
+    if (r !== ronde) return;
+    try {
+      const d = await db('mt_staat', { p_id: duel.id });
+      if (r !== ronde) return;
+      if (d && d.start) { zetDuel(d); return startSpel(); }
+    } catch (e) { }
+    setTimeout(kijk, 700);
+  };
+  kijk();
+}
+
+async function doeMee() {
+  const code = document.getElementById('code').value.trim();
+  const meld = t => { const m = document.getElementById('melding'); if (m) m.textContent = t; };
+  if (!/^\d{4}$/.test(code)) return meld('Typ de 4 cijfers van de code.');
+  piep([440], .05);
+  const r = ronde;
+  try {
+    const d = await db('mt_meedoen', { p_code: code, p_wie: wie });
+    if (r !== ronde) return;
+    if (!d) return meld('Die code klopt niet (of hoort bij jezelf).');
+    zetDuel(d); startSpel();
+  } catch (e) { meld('Dat lukte niet. Is er internet?'); }
+}
+
+/* ---------- spelen ---------- */
+function startSpel() {
+  const r = ++ronde;
+  const extra = duel.voorsprong > 0 && duel.voor_wie !== wie ? duel.voorsprong * 1000 : 0;
+  const samen = Date.parse(duel.start) - klok;       // moment van "start" op dit toestel
+  const ik = samen + extra;                          // mijn eigen vertrek
+  spel = { vragen: maakVragen(duel.seed, duel.n), k: 0, juist: 0, fouten: [], invoer: '', vast: false, begin: ik, ms: 0 };
+  toon('tel', `<h1>${wie} tegen ${ander()}</h1><p class="klein">${voorTekst()}</p><div class="tel" id="tel"></div><p id="telm" style="font-weight:700"></p>`);
+  let vorige = '';
+  const tik = () => {
+    if (r !== ronde) return;
+    const nu = Date.now();
+    if (nu >= ik) { piep([880, 1175]); return toonVraag(); }
+    let groot, onder = '';
+    if (nu < samen) groot = String(Math.min(3, Math.ceil((samen - nu) / 1000)));
+    else { groot = getal((Math.ceil((ik - nu) / 100) / 10).toFixed(1)); onder = `${ander()} is al vertrokken…`; }
+    if (groot !== vorige && nu < samen) piep([440]);
+    vorige = groot;
+    document.getElementById('tel').textContent = groot;
+    document.getElementById('telm').textContent = onder;
+    setTimeout(tik, 50);
+  };
+  tik();
+  volgAnder(r);
+}
+
+function baan(n, gedaan) {
+  return `<div class="baan"><span>${n}</span><div class="balk"><i id="b${n}" style="width:${100 * gedaan / duel.n}%;background:var(--${kort(n)}1)"></i></div></div>`;
+}
+function zetBaan(n, gedaan) { const b = document.getElementById('b' + n); if (b) b.style.width = 100 * gedaan / duel.n + '%'; }
+
+async function volgAnder(r) {
+  if (r !== ronde) return;
+  try {
+    const d = await db('mt_staat', { p_id: duel.id });
+    if (r !== ronde) return;
+    if (d) {
+      zetDuel(d);
+      zetBaan(ander(), d['vraag_' + kort(ander())]);
+      if (d.klaar && spel.ms) return toonUitslag();
+    }
+  } catch (e) { }
+  setTimeout(() => volgAnder(r), 1000);
+}
+
+function toonVraag() {
+  const q = spel.vragen[spel.k];
+  spel.invoer = ''; spel.vast = false;
+  toon('spel', `${baan(wie, spel.k)}${baan(ander(), duel['vraag_' + kort(ander())])}
+    <p class="klein" style="margin-top:8px">Oefening ${spel.k + 1} van ${duel.n}</p>
+    <div class="opgave">${q.tekst} =</div>
+    <div class="vak" id="vak"></div>
+    <p class="melding" id="melding"></p>
+    <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(c => `<button data-t="${c}">${c}</button>`).join('')}
+      <button data-t="wis">⌫</button><button data-t="0">0</button><button data-t="ok" class="ok">✓</button></div>`);
+  app.querySelectorAll('[data-t]').forEach(b => b.onpointerdown = e => { e.preventDefault(); toets(b.dataset.t); });
+}
+
+function toets(t) {
+  if (scherm !== 'spel' || !spel || spel.vast) return;
+  if (t === 'ok') return antwoord();
+  if (t === 'wis') spel.invoer = spel.invoer.slice(0, -1);
+  else if (spel.invoer.length < 3) spel.invoer += t;
+  document.getElementById('vak').textContent = spel.invoer;
+}
+document.addEventListener('keydown', e => {
+  if (scherm !== 'spel') return;
+  if (/^[0-9]$/.test(e.key)) toets(e.key);
+  else if (e.key === 'Backspace') toets('wis');
+  else if (e.key === 'Enter') { e.preventDefault(); toets('ok'); }
+});
+
+function antwoord() {
+  if (spel.invoer === '') return;
+  const q = spel.vragen[spel.k], goed = Number(spel.invoer) === q.antw;
+  spel.vast = true;
+  const vak = document.getElementById('vak');
+  vak.classList.add(goed ? 'juist' : 'fout');
+  if (goed) { spel.juist++; piep([660, 990], .08); }
+  else {
+    spel.fouten.push({ tekst: q.tekst, antw: q.antw, mijn: spel.invoer });
+    document.getElementById('melding').textContent = `Het is ${q.antw}`;
+    piep([220], .25);
+  }
+  spel.k++;
+  zetBaan(wie, spel.k);
+  const laatste = spel.k >= duel.n;
+  if (laatste) spel.ms = Math.max(1, Math.round(Date.now() - spel.begin));
+  else db('mt_voortgang', { p_id: duel.id, p_wie: wie, p_vraag: spel.k }).catch(() => { });
+  const r = ronde;
+  setTimeout(() => {
+    if (r !== ronde) return;
+    if (laatste) toonKlaar(); else toonVraag();
+  }, goed ? 350 : 1600);
+}
+
+async function toonKlaar() {
+  if (duel.klaar) return toonUitslag();
+  toon('klaar', `<h1>Klaar! 🏁</h1>
+    <div class="groot">${spel.juist}/${duel.n}</div><p class="klein">in ${sec(spel.ms)}</p>
+    <h2>Wachten op ${ander()}…</h2>${baan(ander(), duel['vraag_' + kort(ander())])}
+    <p class="melding" id="melding"></p>
+    <button class="link" id="terug">Niet langer wachten</button>`);
+  klik('terug', () => toonStart());
+  const r = ronde;
+  // blijven proberen tot het resultaat bewaard is
+  const stuur = async () => {
+    if (r !== ronde) return;
+    try {
+      const d = await db('mt_klaar', { p_id: duel.id, p_wie: wie, p_juist: spel.juist, p_ms: spel.ms });
+      if (r !== ronde || !d) return;
+      zetDuel(d);
+      if (d.klaar) toonUitslag();
+    } catch (e) {
+      const m = document.getElementById('melding'); if (m) m.textContent = 'Geen verbinding, ik probeer opnieuw…';
+      setTimeout(stuur, 2000);
+    }
+  };
+  stuur();
+}
+
+function toonUitslag() {
+  if (scherm === 'uitslag') return;
+  ronde++;
+  const w = winnaar(duel);
+  const kaart = n => `<div class="speler ${n[0]}"><span>${n}</span><b>${duel['res_' + kort(n)].juist}/${duel.n}</b><span>${sec(duel['res_' + kort(n)].ms)}</span></div>`;
+  toon('uitslag', `<h1>${!w ? 'Gelijkspel! 🤝' : w === wie ? 'Jij wint! 🏆' : w + ' wint! 👏'}</h1>
+    <div class="stand">${kaart('Aina')}${kaart('Finn')}</div>
+    <p class="klein">${voorTekst()}</p>
+    ${spel.fouten.length ? `<h2>Nog even oefenen</h2><ul class="fouten">${spel.fouten.map(f => `<li>${f.tekst} = ${f.antw} <small>(jij: ${f.mijn})</small></li>`).join('')}</ul>` : '<h2>Alles juist! ⭐</h2>'}
+    <button class="hoofd" id="weer">Nog eens</button>`);
+  klik('weer', () => toonStart());
+  if (w === wie) piep([523, 659, 784, 1047], .14);
+}
+
+/* ---------- begin ---------- */
+const uitAdres = new URLSearchParams(location.search).get('wie');
+const gekozen = NAMEN.find(n => kort(n) === String(uitAdres).toLowerCase()) || lees('wie', null);
+if (NAMEN.includes(gekozen)) { wie = gekozen; toonStart(); } else toonWie();
+</script>
+</body>
+</html>
