@@ -26,7 +26,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--inkt);outline-o
 .adr{display:inline-flex;align-items:baseline;background:#fff;border:2px solid var(--inkt);border-radius:.32em;padding:0 .26em;font-weight:800;line-height:1.16;vertical-align:baseline;font-family:system-ui,Roboto,sans-serif;font-size:.94em}
 .adr b,.grootadres b,.naamplaat b,.tek b{color:var(--letter);font-weight:800}.adr i,.grootadres i,.naamplaat i,.tek i{color:var(--cijfer);font-style:normal;font-weight:800}
 .grootadres{font:800 84px/1 system-ui,Roboto,sans-serif;background:#fff;border:4px solid var(--inkt);border-radius:22px;padding:6px 26px 22px;align-self:center;text-align:center;letter-spacing:.03em}
-.keuzeadres{display:grid;grid-template-columns:1fr 1fr;gap:14px}.keuzeadres .grootadres{font-size:52px;box-shadow:0 5px 0 var(--inkt);padding:8px 10px 14px}.keuzeadres .grootadres:active{transform:translateY(5px);box-shadow:none}
+
 
 .balk{display:flex;align-items:center;gap:12px;height:72px;padding:0 18px}
 .balk h1{line-height:1.4;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -113,7 +113,6 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--inkt);outline-o
 .ander{display:flex;align-items:center;gap:12px;background:#d8effa;border-radius:18px;padding:9px 16px;font-size:20px;line-height:1.3}
 .ander.opl{display:grid;gap:4px}
 .kleur{display:flex;align-items:center;gap:12px;justify-content:center;font-family:var(--hand);font-size:28px}
-.opdr{display:flex;gap:18px;align-items:center;justify-content:center}
 .beloning{display:flex;align-items:center;justify-content:center;gap:22px}.coach .beloning .sterren svg{width:66px;height:66px}
 .sticker{width:104px;height:104px;border-radius:50%;background:#fff;border:7px solid var(--zon);display:grid;place-items:center;font-size:54px;transform:rotate(-8deg);flex:none}.sticker .stuk{width:58px;height:62px}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}.confetti i{position:absolute;top:-20px;width:14px;height:20px;border-radius:4px;animation:val 2.400s ease-in both}@keyframes val{to{transform:translateY(110vh) rotate(var(--draai))}}
@@ -134,8 +133,8 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--inkt);outline-o
  .bord{--maat:min(calc(100vw - 110px),49dvh)}.coach{max-width:none}
  .menu{grid-template-columns:1fr 1fr}.dieren{grid-template-columns:1fr 1fr}
 }
-@media (max-height:700px) and (orientation:landscape){.coach{gap:10px}.wolk{font-size:23px;padding:10px 16px 12px}.coach .hop{width:76px}.knop{min-height:56px;font-size:25px;padding:8px 20px 10px}.knop.stil{min-height:50px;font-size:21px}.zet{padding:6px 12px 8px;font-size:29px}.zet .adr{font-size:34px}.zet .mini{width:42px;height:48px}.grootadres{font-size:62px}.keuzeadres .grootadres{font-size:42px}.coach .beloning .sterren svg{width:50px;height:50px}.sticker{width:84px;height:84px;font-size:42px}.sticker .stuk{width:46px;height:50px}.geheim{min-height:96px}}
-@media (max-width:640px){.welkom{flex-wrap:wrap;justify-content:center;gap:12px}.welkom .hop{width:80px}.knop.reus{width:100%;font-size:32px;min-height:66px}.wolk{font-size:22px;padding:10px 14px}.coach .hop{width:66px}.hopvak{gap:16px}.schijf{width:74px;height:74px;font-size:40px}.schijf .stuk{width:44px;height:48px}.tek{font-size:34px}.halte>b{font-size:18px}.speler span:last-child{display:none}.speler{padding:5px}.balk{padding:0 10px}.balk h1{font-size:26px}.bord{--rand:34px;--maat:min(calc(100vw - 66px),50dvh);padding:6px 6px 0 0}.letters span,.cijfers span{font-size:22px;margin:2px}.tafel{padding:0 10px 10px}.menu button{font-size:19px}.zet{font-size:26px}.zet .adr{font-size:30px}.knop{font-size:24px;min-height:56px;padding:9px 18px}.grootadres,.coach>.grootadres{font-size:60px}.keuzeadres .grootadres{font-size:34px}.coach{gap:10px}}
+@media (max-height:700px) and (orientation:landscape){.coach{gap:10px}.wolk{font-size:23px;padding:10px 16px 12px}.coach .hop{width:76px}.knop{min-height:56px;font-size:25px;padding:8px 20px 10px}.knop.stil{min-height:50px;font-size:21px}.zet{padding:6px 12px 8px;font-size:29px}.zet .adr{font-size:34px}.zet .mini{width:42px;height:48px}.grootadres{font-size:62px}.coach .beloning .sterren svg{width:50px;height:50px}.sticker{width:84px;height:84px;font-size:42px}.sticker .stuk{width:46px;height:50px}.geheim{min-height:96px}}
+@media (max-width:640px){.welkom{flex-wrap:wrap;justify-content:center;gap:12px}.welkom .hop{width:80px}.knop.reus{width:100%;font-size:32px;min-height:66px}.wolk{font-size:22px;padding:10px 14px}.coach .hop{width:66px}.hopvak{gap:16px}.schijf{width:74px;height:74px;font-size:40px}.schijf .stuk{width:44px;height:48px}.tek{font-size:34px}.halte>b{font-size:18px}.speler span:last-child{display:none}.speler{padding:5px}.balk{padding:0 10px}.balk h1{font-size:26px}.bord{--rand:34px;--maat:min(calc(100vw - 66px),50dvh);padding:6px 6px 0 0}.letters span,.cijfers span{font-size:22px;margin:2px}.tafel{padding:0 10px 10px}.menu button{font-size:19px}.zet{font-size:26px}.zet .adr{font-size:30px}.knop{font-size:24px;min-height:56px;padding:9px 18px}.grootadres,.coach>.grootadres{font-size:60px}.coach{gap:10px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
 </style></head><body><div id="app"></div><script>
 /* Schaakmotor: regels, notatie en computertegenstander. Eigen code, geen bibliotheken.
@@ -467,10 +466,8 @@ Bd6|Je loper kijkt naar de witte koning.` }
 ];
 for (const o of OPENINGEN) o.z = o.z.trim().split('\n').map(r => { const [san, uit] = r.split('|'); return { san, uit: uit.trim() }; });
 
-/* De bordlessen: eerst leren wat a7 betekent. */
-const BORDLESSEN = [
-  { id: 'letters', naam: 'De letters', teken: 'a' }, { id: 'cijfers', naam: 'De cijfers', teken: '7' }, { id: 'adres', naam: 'Zoek het vakje', teken: 'a7' },
-  { id: 'welk', naam: 'Welk vakje is dit?', teken: '?' }, { id: 'zetten', naam: 'Zet een stuk', stuk: 2 }, { id: 'echt', naam: 'Op jullie echte bord', stuk: 4 }, { id: 'regels', naam: 'Drie gouden regels', stuk: 6 } ];
+/* Het begin: één kort lesje over het bord en de gouden regels. Bewust kort (Tom, 26/12/2026). */
+const BORDLESSEN = [{ id: 'bord', naam: 'Wat is a7?', teken: 'a7' }, { id: 'regels', naam: 'Drie gouden regels', stuk: 6 }];
 
 /* Alle tekeningen: schaakstukken, landenpictogrammen en de kaart. Zelf getekend. */
 const STUK = (() => {
@@ -505,7 +502,7 @@ const HOP = mood => { const oog = mood === 'feest' ? '<path d="M42 51q6-9 12 0M6
   return `<svg viewBox="0 0 122 140" aria-hidden="true" class="${mood}"><path d="M30 132q-2-34 14-52h34q16 18 14 52z" fill="#e9a15b"/><path d="M22 128h78q6 0 6 9H16q0-9 6-9z" fill="#24395e"/><path d="M36 26L31 3q15 3 20 18zM86 26L91 3q-15 3-20 18z" fill="#e9a15b"/><path d="M38 21l-2-11q7 3 9 9zM84 21l2-11q-7 3-9 9z" fill="#f7a3c6"/><path d="M61 14c26 0 34 20 31 42-2 17-9 24-9 30H39c0-6-7-13-9-30-3-22 5-42 31-42z" fill="#f4b871"/><path d="M61 4c-13 0-21 10-19 24 5-5 9-4 12 2 2-5 6-6 9-1 4-5 9-5 11 1 3-3 6-3 8 0C84 14 74 4 61 4z" fill="#7b4320"/><ellipse cx="61" cy="83" rx="28" ry="21" fill="#ffe4c4"/><ellipse cx="50" cy="75" rx="3" ry="4" fill="#a5673a"/><ellipse cx="72" cy="75" rx="3" ry="4" fill="#a5673a"/><g fill="#24395e">${oog}</g>${mond}</svg>`; };
 
 /* Schaakreis 2: schermen en spelverloop. Kort, groot en in kindertaal.
-   Vaste afspraak: de LETTER is overal oranje (de straat), het CIJFER overal blauw (het huisnummer). */
+   Vaste afspraak: de LETTER is overal oranje, het CIJFER overal blauw. */
 (() => {
 const { Stand, naam: vn, veld, denk, kies, NLWOORD } = Schaak;
 const $ = (s, w = document) => w.querySelector(s), $$ = (s, w = document) => [...w.querySelectorAll(s)];
@@ -518,6 +515,8 @@ const rustig = matchMedia('(prefers-reduced-motion:reduce)').matches, LET = 'abc
 const SLEUTEL = 'schaakreis.v1'; let D = { v: 1, spelers: [], log: [], geluid: true, voor: true }, kanBewaren = true;
 try { const x = JSON.parse(localStorage.getItem(SLEUTEL)); if (x && x.v === 1) D = Object.assign(D, x); } catch (e) {}
 const bewaar = () => { try { localStorage.setItem(SLEUTEL, JSON.stringify(D)); } catch (e) { kanBewaren = false; } };
+/* wie de oude, langere bordlesjes al deed, houdt die sterren */
+for (const s of D.spelers) if (s.les && !s.les.bord) { const n = Math.max(...['letters', 'cijfers', 'adres', 'welk', 'zetten'].map(k => (s.les[k] || {}).s || 0)); if (n) s.les.bord = { s: n }; }
 let ik = null;
 const KLEUREN = ['#ff9d6c', '#7ad0e8', '#c3adf5', '#8fd694', '#ffd25e', '#f7a3c6'], STUKKEN = [2, 4, 3, 5, 6, 1];
 const pion = s => `<span class="pion" style="background:${s.kleur}">${STUK(s.stuk)}</span>`;
@@ -654,13 +653,13 @@ function start() {
 
 /* ---------- thuis: één pad met haltes ---------- */
 const HALTES = [...BORDLESSEN.map(b => ({ ...b, bord: 1 })), ...OPENINGEN];
-const DELEN = [['Leer het bord kennen', HALTES.filter(h => h.bord)], ['Je eerste openingen', OPENINGEN.filter(o => o.deel === 1)], ['Nog meer openingen', OPENINGEN.filter(o => o.deel === 2)]];
+const DELEN = [['Eerst even dit', HALTES.filter(h => h.bord)], ['Je eerste openingen', OPENINGEN.filter(o => o.deel === 1)], ['Nog meer openingen', OPENINGEN.filter(o => o.deel === 2)]];
 const beeldje = h => h.icoon ? icoon(h.icoon) : h.stuk ? STUK(h.stuk) : `<span class="tek">${[...h.teken].map(c => /[a-h]/.test(c) ? `<b>${c}</b>` : /\d/.test(c) ? `<i>${c}</i>` : c).join('')}</span>`;
 const speel = h => h.bord ? BORDLES[h.id](h) : halte(h);
 const volgende = () => HALTES.find(h => opfris(h.id)) || HALTES.find(h => !sterren(h.id)) || HALTES.find(h => sterren(h.id) < 3);
 function thuis(groet) {
   const v = volgende(), op = v && opfris(v.id);
-  const tekst = !v ? 'Wauw, je hebt alle sterren! Speel nu samen op jullie echte bord.' : op ? `Weet je "${v.naam}" nog? Even opfrissen!` : sterren(v.id) ? `Haal je drie sterren bij "${v.naam}"?` : v.id === 'letters' ? 'Hallo! Eerst leren we wat a7 betekent.' : `De volgende halte is "${v.naam}".`;
+  const tekst = !v ? 'Wauw, je hebt alle sterren! Speel nu samen op jullie echte bord.' : op ? `Weet je "${v.naam}" nog? Even opfrissen!` : sterren(v.id) ? `Haal je drie sterren bij "${v.naam}"?` : v.id === 'bord' ? 'Hallo! Weet jij wat a7 betekent?' : `De volgende halte is "${v.naam}".`;
   const kol = Math.max(3, Math.min(innerWidth > 1000 ? 7 : innerWidth > 640 ? 4 : 3, 7));
   const deel = ([titel, hs]) => { const rijen = Math.ceil(hs.length / kol), p = hs.map((_, i) => { const r = Math.floor(i / kol), k = i % kol; return [((r % 2 ? kol - 1 - k : k) + .5) / kol * 100, (r + .5) / rijen * 100]; });
     return `<section class="deel"><h2>${titel}</h2><div class="pad" style="--rijen:${rijen};--kol:${kol}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M${p.map(q => q.join(' ')).join('L')}"/></svg>${hs.map((h, i) => `<button class="halte ${h === v ? 'nu' : ''} ${sterren(h.id) === 3 ? 'klaar' : ''} ${h.kant || 'b'}" data-h="${h.id}" style="left:${p[i][0]}%;top:${p[i][1]}%">${h === v ? `<span class="reiziger">${pion(ik)}</span>` : ''}<span class="schijf">${beeldje(h)}</span><b>${h.naam}</b>${ster(sterren(h.id))}</button>`).join('')}</div></section>`; };
@@ -681,52 +680,25 @@ function klaar(h, s, tekst, opnieuw, verder) {
 }
 
 /* ---------- bordlessen ---------- */
-const LEEG = () => null, wv = () => Math.floor(Math.random() * 8) * 16 + Math.floor(Math.random() * 8);
-/* eerst uitleg in stapjes (telkens iets tonen op het bord), daarna het spel */
-function uitleg(bord, stappen, dan) { let i = 0; const toon = () => { bord.donker(); const [t, f] = stappen[i]; f && f(); hop(t, { boven: bolletjes(stappen.length, i), knoppen: [['v', i < stappen.length - 1 ? 'Verder' : 'Ik snap het!'], ...(i ? [['t', 'Terug', 'stil']] : [])] }); druk('v', () => { if (++i < stappen.length) toon(); else { bord.donker(); dan(); } }); druk('t', () => { i--; toon(); }); }; toon(); }
+const wv = () => Math.floor(Math.random() * 8) * 16 + Math.floor(Math.random() * 8);
 const punten = f => f <= 1 ? 3 : f <= 3 ? 2 : 1;
 /* tikspel: vragen = [{t, midden, ok(s), fout(s) -> tekst, help(), goed(s)}] */
 function tikspel(h, bord, vragen, slot) {
   const b0 = beurt; let n = 0, f = 0;
   const vraag = () => { if (n >= vragen.length) { bord.opTik = null; return klaar(h, punten(f), slot, () => speel(h)); } const q = vragen[n]; bord.donker(); if (q.stand) bord.toon(q.stand); let mis = 0;
     hop(q.t, { boven: bolletjes(vragen.length, n), midden: q.midden || '' });
-    bord.opTik = s => { if (q.ok(s)) { bord.opTik = null; klank('goed'); bord.donker(); bord.plaat(s, 'goed'); bord.licht(s); hop(een(JA) + ' ' + q.goed(s), { mood: 'feest', boven: bolletjes(vragen.length, n + 1) }); n++; setTimeout(() => beurt === b0 && vraag(), 1900); }
+    bord.opTik = s => { if (q.ok(s)) { bord.opTik = null; klank('goed'); bord.donker(); bord.plaat(s, 'goed'); bord.licht(s); hop(een(JA) + ' ' + q.goed(s), { mood: 'feest', boven: bolletjes(vragen.length, n + 1) }); n++; setTimeout(() => beurt === b0 && vraag(), 1200); }
       else { if (!mis++) f++; klank('mis'); bord.donker(); bord.plaat(s, 'fout'); q.help(mis); hop(q.fout(s), { mood: 'denkt', boven: bolletjes(vragen.length, n), midden: q.midden || '' }); } }; };
   vraag();
 }
 const groot = (a, b) => `<div class="grootadres">${a ? `<b>${a}</b>` : ''}${b ? `<i>${b}</i>` : ''}</div>`;
 const BORDLES = {
-  letters(h) { spelScherm(h.naam, () => thuis()); const bord = new Bord($('#bord'));
-    uitleg(bord, [['Elk vakje op het bord heeft een adres. Net zoals jouw huis!', () => [0, 27 + 8, 68, 101].forEach(s => bord.ster(s))], ['Kijk onder het bord. Daar staan letters: a, b, c, d, e, f, g en h.', () => bord.L.forEach(x => x.classList.add('aan'))], ['Elke letter is een straat. Dit is straat c. Ze loopt van onder naar boven.', () => bord.straat(2)], ['En dit is straat f.', () => bord.straat(5)]], () =>
-      tikspel(h, bord, schud([0, 1, 2, 3, 4, 5, 6, 7]).slice(0, 5).map(k => ({ t: `Tik op een vakje in straat ${LET[k]}.`, midden: groot(LET[k]), ok: s => (s & 7) === k, goed: () => `Dat is straat ${LET[k]}.`, fout: s => `Dat is straat ${LET[s & 7]}. Zoek de letter ${LET[k]} onder het bord.`, help: m => m > 1 ? bord.straat(k) : bord.L[k].classList.add('aan') })), 'Jij kent alle straten op het bord!')); },
-  cijfers(h) { spelScherm(h.naam, () => thuis()); const bord = new Bord($('#bord'));
-    uitleg(bord, [['Nu de cijfers. Ze staan links naast het bord, van 1 tot 8.', () => bord.C.forEach(x => x.classList.add('aan'))], ['Het cijfer is het huisnummer. Hier woont iedereen op nummer 3.', () => bord.nummer(2)], ['Nummer 1 staat helemaal onderaan. Nummer 8 staat helemaal bovenaan.', () => { bord.nummer(0); bord.nummer(7); }]], () =>
-      tikspel(h, bord, schud([0, 1, 2, 3, 4, 5, 6, 7]).slice(0, 5).map(r => ({ t: `Tik op een vakje met nummer ${r + 1}.`, midden: groot('', r + 1), ok: s => s >> 4 === r, goed: () => `Dat is nummer ${r + 1}.`, fout: s => `Dat is nummer ${(s >> 4) + 1}. Zoek de ${r + 1} links naast het bord.`, help: m => m > 1 ? bord.nummer(r) : bord.C[r].classList.add('aan') })), 'Jij kent alle huisnummers!')); },
-  adres(h) { spelScherm(h.naam, () => thuis()); const bord = new Bord($('#bord')), a7 = veld('a7');
-    const rest = []; while (rest.length < 5) { const s = wv(); if (s !== a7 && !rest.some(x => x === s || (x & 7) === (s & 7))) rest.push(s); }
-    uitleg(bord, [['Wat betekent a7? Eerst kijk je naar de letter. We zoeken straat a.', () => bord.straat(0)], ['Dan kijk je naar het cijfer. We zoeken huisnummer 7.', () => { bord.straat(0); bord.nummer(6); }], ['Waar straat a en nummer 7 samenkomen, daar ligt a7!', () => { bord.straat(0); bord.nummer(6); bord.plaat(a7, 'goed'); }], ['Zie je ergens zo een adres staan? Tik erop. Dan knippert het vakje! Probeer maar: d5', () => {}]], () =>
-      tikspel(h, bord, [a7, ...rest].map(s => ({ t: `Zoek het vakje ${vn(s)}.`, midden: groot(vn(s)[0], vn(s)[1]), ok: x => x === s, goed: () => `Dat is ${vn(s)}.`, fout: x => (x & 7) === (s & 7) ? `Dat is ${vn(x)}. De straat klopt al! Zoek nu nummer ${vn(s)[1]}.` : x >> 4 === s >> 4 ? `Dat is ${vn(x)}. Het nummer klopt al! Zoek nu straat ${vn(s)[0]}.` : `Dat is ${vn(x)}. Zoek eerst straat ${vn(s)[0]}. Ga dan naar nummer ${vn(s)[1]}.`, help: m => { bord.straat(s & 7); if (m > 1) bord.nummer(s >> 4); } })), 'Nu vind jij elk vakje op het bord!')); },
-  welk(h) { spelScherm(h.naam, () => thuis()); const b0 = beurt, bord = new Bord($('#bord')); let n = 0, f = 0;
-    const vraag = () => { if (n >= 6) return klaar(h, punten(f), 'Knap! Jij leest elk adres.', () => speel(h)); let s; do s = wv(); while ((s & 7) === s >> 4); let mis = 0;
-      const om = (s & 7) * 16 + (s >> 4), k = [s, om]; while (k.length < 4) { const x = k.length === 2 ? (s & 112) + Math.floor(Math.random() * 8) : Math.floor(Math.random() * 8) * 16 + (s & 7); if (!k.includes(x)) k.push(x); } const keuzes = schud(k);
-      const toon = (t, mood) => { hop(t, { mood, boven: bolletjes(6, n), midden: `<div class="keuzeadres">${keuzes.map(x => `<button class="grootadres" data-x="${x}" aria-label="${vn(x)}"><b>${vn(x)[0]}</b><i>${vn(x)[1]}</i></button>`).join('')}</div>` });
-        $$('[data-x]').forEach(b => b.onclick = () => { const x = +b.dataset.x; if (x === s) { klank('goed'); bord.donker(); bord.plaat(s, 'goed'); bord.licht(s); n++; hop(`${een(JA)} Dat is ${vn(s)}.`, { mood: 'feest', boven: bolletjes(6, n) }); setTimeout(() => beurt === b0 && vraag(), 1700); }
-          else { if (!mis++) f++; klank('mis'); bord.donker(); bord.ster(s); bord.straat(s & 7); if (mis > 1) bord.nummer(s >> 4); toon(mis > 1 ? 'Kijk naar de oranje letter en het blauwe cijfer die oplichten.' : 'Bijna! Kijk onder het bord: in welke straat ligt de ster?', 'denkt'); } }); };
-      bord.donker(); bord.ster(s); toon('Zie je de ster? Welk adres heeft dat vakje?'); };
-    vraag(); },
-  zetten(h) { spelScherm(h.naam, () => thuis()); const b0 = beurt, A = undefined, B = 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 1', C = 'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 1';
-    const lijst = [[A, 'e4'], [A, 'Nf3'], ...schud([[A, 'd4'], [A, 'Nc3'], [B, 'Bc4'], [B, 'Bb5'], [B, 'Nc3'], [B, 'd3']]).slice(0, 3), [C, 'O-O']]; let n = 0, f = 0; const bord = new Bord($('#bord'), { opZet: doe }); let m, mis;
-    function vraag() { if (n >= lijst.length) return klaar(h, punten(f), 'Jij kan schaaktaal lezen! Nu ben je klaar voor de gouden regels.', () => speel(h)); const st = new Stand(lijst[n][0]); m = st.vanSan(lijst[n][1]); mis = 0; bord.toon(st); bord.mag = true;
-      const t = m.f === 2 ? 'Rokeren doe je zo: zet je koning twee vakjes opzij, op g1. De toren springt vanzelf mee.' : n ? 'Lees de zet en doe hem na.' : 'Wit speelt altijd eerst. Lees de zet en doe hem na.'; toon(t); }
-    const toon = (t, mood) => hop(t, { mood, boven: bolletjes(lijst.length, n), midden: zetHTML(m, 1), zeg: t + ' ' + zetZeg(m) });
-    function doe(x, g) { if (x.v === m.v && x.n === m.n) { bord.mag = false; bord.speel(x, g); n++; hop(een(JA), { mood: 'feest', boven: bolletjes(lijst.length, n) }); setTimeout(() => beurt === b0 && vraag(), 1500); }
-      else { if (!mis++) f++; klank('mis'); bord.wis(); bord.gloei(m.v); if (mis > 1) bord.tekenPijl(m); else bord.licht(m.n); toon(mis > 1 ? 'Volg de roze pijl.' : x.v === m.v ? `Goed stuk! Maar dat is ${vn(x.n)}. We zoeken ${vn(m.n)}.` : 'Dat is een ander stuk. Pak het stuk dat gloeit.', 'denkt'); } }
-    vraag(); },
-  echt(h) { spelScherm(h.naam, () => thuis()); const bord = new Bord($('#bord')); let n = 0, f = 0; const vakken = []; while (vakken.length < 5) { const s = wv(); if (!vakken.includes(s)) vakken.push(s); } const stukken = schud([2, 3, 4, 5, 6]);
-    const vraag = () => { if (n >= 5) return klaar(h, punten(f), 'Super! Nu ken je ook jullie echte bord.', () => speel(h)); bord.toon(null); const s = vakken[n], p = stukken[n], w = p === 5 ? 'de witte dame' : p === 6 ? 'de witte koning' : p === 2 ? 'een wit paard' : p === 3 ? 'een witte loper' : 'een witte toren';
-      hop(`Zet ${w} op ${vn(s)}. Doe het op jullie echte bord!`, { boven: bolletjes(5, n), midden: `<div class="opdr"><span class="mini groot">${STUK(p)}</span>${groot(vn(s)[0], vn(s)[1])}</div>`, knoppen: [['k', 'Kijk na']] });
-      druk('k', () => { bord.toon(null); bord.maak(s, p); bord.straat(s & 7); bord.nummer(s >> 4); hop('Staat het bij jou op hetzelfde vakje?', { boven: bolletjes(5, n), knoppen: [['j', 'Ja!'], ['nee', 'Nee, ik zet het juist', 'stil']] }); druk('j', () => { klank('goed'); n++; vraag(); }); druk('nee', () => { f++; n++; vraag(); }); }); };
-    uitleg(bord, [['Neem jullie echte schaakbord en leg het voor je.', null], ['Kijk rechts onderaan. Daar moet een licht vakje liggen. Is het donker? Draai het bord een beetje.', () => bord.ster(7)], ['Zoek nu de letters en de cijfers op jullie bord. Het vakje a1 ligt links onderaan.', () => { bord.plaat(0, 'goed'); bord.licht(0); }]], vraag); },
+  bord(h) { spelScherm(h.naam, () => thuis()); const bord = new Bord($('#bord')), a7 = veld('a7'), vakken = [];
+    while (vakken.length < 4) { const s = wv(); if (s !== a7 && !vakken.some(x => (x & 7) === (s & 7) || x >> 4 === s >> 4)) vakken.push(s); }
+    bord.straat(0); bord.nummer(6); bord.plaat(a7, 'goed'); hop('Elk vakje heeft een naam. Kijk eerst naar de letter onder het bord, dan naar het cijfer ernaast. Dit is a7.', { knoppen: [['v', 'Ik snap het!']] });
+    druk('v', () => tikspel(h, bord, vakken.map(s => ({ t: `Zoek het vakje ${vn(s)}.`, midden: groot(vn(s)[0], vn(s)[1]), ok: x => x === s, goed: () => `Dat is ${vn(s)}.`,
+      fout: x => (x & 7) === (s & 7) ? `Dat is ${vn(x)}. De letter klopt al! Zoek nu het cijfer ${vn(s)[1]}.` : x >> 4 === s >> 4 ? `Dat is ${vn(x)}. Het cijfer klopt al! Zoek nu de letter ${vn(s)[0]}.` : `Dat is ${vn(x)}. Zoek eerst de letter ${vn(s)[0]}, dan het cijfer ${vn(s)[1]}.`,
+      help: m => { bord.straat(s & 7); if (m > 1) bord.nummer(s >> 4); } })), 'Nu vind jij elk vakje! Tip: tik op een naam zoals d5 en het vakje knippert.')); },
   regels(h) { spelScherm(h.naam, () => thuis()); const b0 = beurt, S = [
       ['Regel 1: zet een pion in het midden. Het midden zijn de vakjes met een ster.', undefined, ['e4', 'd4'], ['e4', 'd4', 'e5', 'd5'], 'Zet de pion voor je koning of je dame twee vakjes vooruit.', 'Een pion in het midden maakt plaats voor je andere stukken.'],
       ['Regel 2: speel je paarden en lopers naar buiten. Begin met een paard.', 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 1', ['Nf3', 'Nc3'], ['f3', 'c3'], 'Zet een paard op een vakje met een ster.', 'Daar kan je paard goed springen.'],
