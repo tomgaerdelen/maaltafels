@@ -33,6 +33,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--inkt);outline-o
 .rond{width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
 .rond svg{width:32px;height:32px;fill:none;stroke:var(--inkt);stroke-width:2.500;stroke-linecap:round;stroke-linejoin:round}
 .rond .uit,.rond[aria-pressed=false] .golf{display:none}.rond[aria-pressed=false] .uit{display:block;stroke:#c62828}
+.opnieuw{display:flex;align-items:center;gap:8px;flex:none;background:#fff;border-radius:30px;min-height:56px;padding:4px 20px 6px 14px;font-family:var(--hand);font-size:24px}.opnieuw svg{width:28px;height:28px;fill:none;stroke:var(--inkt);stroke-width:2.500;stroke-linecap:round;stroke-linejoin:round}
 .speler{display:flex;align-items:center;gap:10px;background:#fff;border-radius:30px;padding:5px 18px 5px 6px;min-height:56px;font-family:var(--hand);font-size:24px}
 .pion{width:44px;height:44px;border-radius:50%;padding:6px;flex:none;display:block}
 
@@ -135,7 +136,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--inkt);outline-o
  .menu{grid-template-columns:1fr 1fr}.dieren{grid-template-columns:1fr 1fr}
 }
 @media (max-height:700px) and (orientation:landscape){.coach{gap:10px}.wolk{font-size:23px;padding:10px 16px 12px}.coach .hop{width:76px}.knop{min-height:56px;font-size:25px;padding:8px 20px 10px}.knop.stil{min-height:50px;font-size:21px}.zet{padding:6px 12px 8px;font-size:29px}.zet .adr{font-size:34px}.zet .mini{width:42px;height:48px}.grootadres{font-size:62px}.coach .beloning .sterren svg{width:50px;height:50px}.sticker{width:84px;height:84px;font-size:42px}.sticker .stuk{width:46px;height:50px}.geheim{min-height:96px}}
-@media (max-width:640px){.spel{grid-template-rows:64px minmax(0,1fr)}.spel .balk{height:64px}.ander{padding:5px 14px;font-size:18px}.ander .mini{width:28px;height:33px}.coach .knop.stil{font-size:21px;min-height:50px;padding:6px 14px 8px}.buit{padding:5px 12px;gap:2px}.buit div{gap:8px;min-height:28px}.buit b{font-size:18px}.buitstukken .stuk{width:20px;height:25px}.buit small{font-size:15px}.welkom{flex-wrap:wrap;justify-content:center;gap:12px}.welkom .hop{width:80px}.knop.reus{width:100%;font-size:32px;min-height:66px}.wolk{font-size:22px;padding:10px 14px}.coach .hop{width:66px}.hopvak{gap:16px}.schijf{width:74px;height:74px;font-size:40px}.schijf .stuk{width:44px;height:48px}.tek{font-size:34px}.halte>b{font-size:18px}.speler span:last-child{display:none}.speler{padding:5px}.balk{padding:0 10px}.balk h1{font-size:26px}.bord{--rand:34px;--maat:min(calc(100vw - 66px),50dvh);padding:6px 6px 0 0}.letters span,.cijfers span{font-size:22px;margin:2px}.tafel{padding:0 10px 10px}.menu button{font-size:19px}.zet{font-size:26px}.zet .adr{font-size:30px}.knop{font-size:24px;min-height:56px;padding:9px 18px}.grootadres,.coach>.grootadres{font-size:60px}.coach{gap:10px}}
+@media (max-width:640px){.knop.stil#h2{display:none}.coach .beloning .sterren svg{width:48px;height:48px}.coach>.sterren svg{width:34px;height:34px}.sticker{width:74px;height:74px;font-size:38px;border-width:5px}.sticker .stuk{width:40px;height:44px}.coach .duw{gap:10px}.ronde{font-size:21px}.bolletjes i{width:16px;height:16px}.kleur{font-size:23px}.coach .kleur .mini{width:28px;height:33px}.opnieuw{font-size:20px;gap:5px;padding:4px 14px 6px 10px;min-height:50px}.opnieuw svg{width:22px;height:22px}.spel .balk{gap:8px}.spel .balk h1{font-size:21px;line-height:1.1;white-space:normal}.spel .rond{width:50px;height:50px}.spel{grid-template-rows:64px minmax(0,1fr)}.spel .balk{height:64px}.ander{padding:5px 14px;font-size:18px}.ander .mini{width:28px;height:33px}.coach .knop.stil{font-size:21px;min-height:50px;padding:6px 14px 8px}.buit{padding:5px 12px;gap:2px}.buit div{gap:8px;min-height:28px}.buit b{font-size:18px}.buitstukken .stuk{width:20px;height:25px}.buit small{font-size:15px}.welkom{flex-wrap:wrap;justify-content:center;gap:12px}.welkom .hop{width:80px}.knop.reus{width:100%;font-size:32px;min-height:66px}.wolk{font-size:22px;padding:10px 14px}.coach .hop{width:66px}.hopvak{gap:16px}.schijf{width:74px;height:74px;font-size:40px}.schijf .stuk{width:44px;height:48px}.tek{font-size:34px}.halte>b{font-size:18px}.speler span:last-child{display:none}.speler{padding:5px}.balk{padding:0 10px}.balk h1{font-size:26px}.bord{--rand:34px;--maat:min(calc(100vw - 66px),50dvh);padding:6px 6px 0 0}.letters span,.cijfers span{font-size:22px;margin:2px}.tafel{padding:0 10px 10px}.menu button{font-size:19px}.zet{font-size:26px}.zet .adr{font-size:30px}.knop{font-size:24px;min-height:56px;padding:9px 18px}.grootadres,.coach>.grootadres{font-size:60px}.coach{gap:8px;padding-bottom:6px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
 </style></head><body><div id="app"></div><script>
 /* Schaakmotor: regels, notatie en computertegenstander. Eigen code, geen bibliotheken.
@@ -564,7 +565,7 @@ function scherm(html, terug) {
   return beurt;
 }
 window.addEventListener('popstate', () => { inPagina = false; if (terugNaar) terugNaar(); });
-const SVG = { terug: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>', stem: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="golf" d="M16.500 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/><path class="uit" d="M17 9l5 6M22 9l-5 6"/></svg>' };
+const SVG = { opnieuw: '<svg viewBox="0 0 24 24"><path d="M5 12a7.500 7.500 0 107.500-7.500H7M10.500 1L7 4.500 10.500 8"/></svg>', terug: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>', stem: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="golf" d="M16.500 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/><path class="uit" d="M17 9l5 6M22 9l-5 6"/></svg>' };
 const balk = (titel, terug = true, extra = '') => `<header class="balk">${terug ? `<button class="rond" data-terug aria-label="Terug">${SVG.terug}</button>` : ''}<h1>${titel}</h1>${extra}<button class="rond" data-stem aria-pressed="${D.voor}" aria-label="Voorlezen aan of uit">${SVG.stem}</button></header>`;
 
 /* ---------- het bord, met een rand waarop de letters en cijfers groot staan ---------- */
@@ -627,7 +628,8 @@ const zetHTML = (m, z) => `<span class="zet"><span class="mini">${STUK(m.p * z)}
 const zetZeg = m => `${zetWoord(m)} ${vn(m.n)}.`;
 
 /* ---------- scherm met bord links en Hop rechts ---------- */
-const spelScherm = (titel, terug) => scherm(`<div class="spel">${balk(titel)}<div class="tafel"><div class="bord" id="bord"></div><aside class="coach" id="coach"></aside></div></div>`, terug);
+/* opnieuw = functie: dan staat er bovenaan een vaste knop om dit stukje opnieuw te doen */
+const spelScherm = (titel, terug, opnieuw) => { const b = scherm(`<div class="spel">${balk(titel, true, opnieuw ? `<button class="opnieuw" id="opnieuw">${SVG.opnieuw}Opnieuw</button>` : '')}<div class="tafel"><div class="bord" id="bord"></div><aside class="coach" id="coach"></aside></div></div>`, terug); if (opnieuw) $('#opnieuw').onclick = opnieuw; return b; };
 /* praat = wat Hop zegt (tekst met adressen), midden = extra, knoppen = [[id, tekst, soort]] */
 function hop(praat, { mood = 'blij', midden = '', knoppen = [], boven = '', stil = false, zeg: gz } = {}) {
   $('#coach').innerHTML = `${boven}<div class="hopvak"><div class="hop">${HOP(mood)}</div><div class="wolk"><p>${zin(praat)}</p></div></div>${midden}<div class="duw">${knoppen.map(([id, t, s = '']) => `<button class="knop ${s}" id="${id}">${t}</button>`).join('')}</div>`;
@@ -676,7 +678,7 @@ function thuis(groet) {
 function klaar(h, s, tekst, opnieuw, verder) {
   verdien(h.id, s); const v = volgende(); klank('feest'); confetti();
   hop(tekst, { mood: 'feest', midden: `<div class="beloning">${ster(s)}${s === 3 ? `<span class="sticker">${beeldje(h)}</span>` : ''}</div>`,
-    knoppen: [verder || (v && v !== h ? ['v', 'Volgende halte'] : ['h2', 'Naar het pad']), ['o', 'Nog eens', 'stil'], ...(verder || (v && v !== h) ? [['h2', 'Naar het pad', 'stil']] : [])] });
+    knoppen: [verder || (v && v !== h ? ['v', 'Volgende halte'] : ['h2', 'Naar het pad']), ['o', 'Opnieuw', 'stil'], ...(verder || (v && v !== h) ? [['h2', 'Naar het pad', 'stil']] : [])] });
   druk('v', () => speel(v)); druk('o', opnieuw); druk('h2', () => thuis());
 }
 
@@ -694,13 +696,13 @@ function tikspel(h, bord, vragen, slot) {
 }
 const groot = (a, b) => `<div class="grootadres">${a ? `<b>${a}</b>` : ''}${b ? `<i>${b}</i>` : ''}</div>`;
 const BORDLES = {
-  bord(h) { spelScherm(h.naam, () => thuis()); const bord = new Bord($('#bord')), a7 = veld('a7'), vakken = [];
+  bord(h) { spelScherm(h.naam, () => thuis(), () => speel(h)); const bord = new Bord($('#bord')), a7 = veld('a7'), vakken = [];
     while (vakken.length < 4) { const s = wv(); if (s !== a7 && !vakken.some(x => (x & 7) === (s & 7) || x >> 4 === s >> 4)) vakken.push(s); }
     bord.straat(0); bord.nummer(6); bord.plaat(a7, 'goed'); hop('Elk vakje heeft een naam. Kijk eerst naar de letter onder het bord, dan naar het cijfer ernaast. Dit is a7.', { knoppen: [['v', 'Ik snap het!']] });
     druk('v', () => tikspel(h, bord, vakken.map(s => ({ t: `Zoek het vakje ${vn(s)}.`, midden: groot(vn(s)[0], vn(s)[1]), ok: x => x === s, goed: () => `Dat is ${vn(s)}.`,
       fout: x => (x & 7) === (s & 7) ? `Dat is ${vn(x)}. De letter klopt al! Zoek nu het cijfer ${vn(s)[1]}.` : x >> 4 === s >> 4 ? `Dat is ${vn(x)}. Het cijfer klopt al! Zoek nu de letter ${vn(s)[0]}.` : `Dat is ${vn(x)}. Zoek eerst de letter ${vn(s)[0]}, dan het cijfer ${vn(s)[1]}.`,
       help: m => { bord.straat(s & 7); if (m > 1) bord.nummer(s >> 4); } })), 'Nu vind jij elk vakje! Tip: tik op een naam zoals d5 en het vakje knippert.')); },
-  regels(h) { spelScherm(h.naam, () => thuis()); const b0 = beurt, S = [
+  regels(h) { spelScherm(h.naam, () => thuis(), () => speel(h)); const b0 = beurt, S = [
       ['Regel 1: zet een pion in het midden. Het midden zijn de vakjes met een ster.', undefined, ['e4', 'd4'], ['e4', 'd4', 'e5', 'd5'], 'Zet de pion voor je koning of je dame twee vakjes vooruit.', 'Een pion in het midden maakt plaats voor je andere stukken.'],
       ['Regel 2: speel je paarden en lopers naar buiten. Begin met een paard.', 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 1', ['Nf3', 'Nc3'], ['f3', 'c3'], 'Zet een paard op een vakje met een ster.', 'Daar kan je paard goed springen.'],
       ['Nu een loper. Zet hem op het vakje met de ster.', 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 1', ['Bc4'], ['c4'], 'Zoek de loper naast je koning.', 'Je loper doet nu mee.'],
@@ -716,11 +718,11 @@ const RONDE = ['', 'Volg de pijl', 'Pak het stuk dat gloeit', 'Helemaal alleen']
 const eindstand = o => { const st = new Stand(); o.z.forEach(x => st.speel(st.vanSan(x.san))); return st; };
 function halte(o) {
   const s = sterren(o.id), r = Math.min(s + 1, 3); spelScherm(o.naam, () => thuis()); const bord = new Bord($('#bord'), { onder: o.kant === 'w' ? 1 : -1 }); bord.toon(eindstand(o)); bord.matVeld();
-  hop(`${o.start} Kijk, zo staat het straks.`, { boven: ster(s), midden: `<p class="kleur"><span class="mini">${STUK(o.kant === 'w' ? 6 : -6)}</span>Jij speelt met ${o.kant === 'w' ? 'wit' : 'zwart'}.</p>`, knoppen: [['b', r === 1 ? 'Begin' : r === 2 ? 'Begin ronde 2' : s === 3 ? 'Speel het alleen' : 'Begin ronde 3'], ...(s ? [['p', 'Eerst met pijlen', 'stil']] : []), ['e', 'Samen op het echte bord', 'stil']] });
-  druk('b', () => les(o, r)); druk('p', () => les(o, 1)); druk('e', () => samenKies(o));
+  hop(`${o.start} Kijk, zo staat het straks.`, { boven: ster(s), midden: `<p class="kleur"><span class="mini">${STUK(o.kant === 'w' ? 6 : -6)}</span>Jij speelt met ${o.kant === 'w' ? 'wit' : 'zwart'}.</p>`, knoppen: [['b', r === 1 ? 'Begin' : r === 2 ? 'Begin ronde 2' : s === 3 ? 'Ronde 3 opnieuw' : 'Begin ronde 3'], ...[1, 2].filter(n => n < r).map(n => ['r' + n, `Ronde ${n} opnieuw`, 'stil']), ['e', 'Samen op het echte bord', 'stil']] });
+  druk('b', () => les(o, r)); druk('r1', () => les(o, 1)); druk('r2', () => les(o, 2)); druk('e', () => samenKies(o));
 }
 async function les(o, ronde) {
-  const b0 = spelScherm(o.naam, () => thuis()), mij = o.kant === 'w' ? 1 : -1, st = new Stand(), eigen = o.z.filter((_, i) => (i % 2 === 0) === (mij > 0)).length;
+  const b0 = spelScherm(o.naam, () => thuis(), () => les(o, ronde)), mij = o.kant === 'w' ? 1 : -1, st = new Stand(), eigen = o.z.filter((_, i) => (i % 2 === 0) === (mij > 0)).length;
   const bord = new Bord($('#bord'), { onder: mij, opZet: doe }); bord.toon(st); let i = 0, nr = 0, gemist = 0, hulp = 0, mis = 0, vorige = '', vorigeZeg = '', bezig = false; const leeft = () => beurt === b0;
   const boven = () => `<div class="ronde"><b>Ronde ${ronde}</b> ${RONDE[ronde]}</div>${bolletjes(eigen, nr)}`;
   function vraag(t, mood) {
@@ -743,8 +745,8 @@ async function les(o, ronde) {
     await wacht(700); if (!leeft()) return; const ok = ronde < 3 || gemist <= 1, s = ok ? ronde : 2, mat = st.einde();
     if (ronde === 3 && ok) return void (klaar(o, 3, `${mis ? "Goed gedaan!" : "Helemaal alleen!"} ${o.slot}`, () => les(o, 3), o.truc || mat ? null : ['sp', 'Speel verder tegen een dier']), druk('sp', () => compStart({ niveau: ik.dier ?? 0, kant: mij, van: o })));
     verdien(o.id, s); klank('goed'); if (ok) confetti();
-    hop(ok ? `${o.slot} ${ronde === 1 ? 'Kan je het nu zonder pijl?' : 'Kan je het nu helemaal alleen?'}` : 'Goed geoefend! Nog één keer, dan lukt het vast.', { mood: 'feest', midden: `<div class="beloning">${ster(Math.max(s, sterren(o.id)))}</div>`, knoppen: [['v', ok ? `Naar ronde ${ronde + 1}` : 'Nog eens'], ['h2', 'Naar het pad', 'stil']] });
-    druk('v', () => les(o, ok ? ronde + 1 : 3)); druk('h2', () => thuis());
+    hop(ok ? `${o.slot} ${ronde === 1 ? 'Kan je het nu zonder pijl?' : 'Kan je het nu helemaal alleen?'}` : 'Goed geoefend! Nog één keer, dan lukt het vast.', { mood: 'feest', midden: `<div class="beloning">${ster(Math.max(s, sterren(o.id)))}</div>`, knoppen: [['v', ok ? `Naar ronde ${ronde + 1}` : 'Opnieuw'], ...(ok ? [['o', 'Opnieuw', 'stil']] : []), ['h2', 'Naar het pad', 'stil']] });
+    druk('v', () => les(o, ok ? ronde + 1 : 3)); druk('o', () => les(o, ronde)); druk('h2', () => thuis());
   }
   hulp = ronde === 1 ? 2 : ronde === 2 ? 1 : 0;
   if (mij > 0) vraag(); else { hop('Wit begint. Kijk goed.', { boven: boven() }); await wacht(1300); if (leeft()) ander(); }
